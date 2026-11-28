@@ -217,7 +217,8 @@ body.light ::-webkit-scrollbar-thumb { background: rgba(168,132,44,.30); }
 
 /* --- Лиги: компактный UI --- */
 .priv-actions { gap: 7px; margin-bottom: 12px; }
-.priv-btn-create, .priv-btn-join { padding: 9px 8px; font-size: 12.5px; border-radius: 12px; }
+.priv-btn-create, .priv-btn-join { padding: 8px 8px; font-size: 12.5px; border-radius: 12px; line-height: 1.25; }
+.priv-btn-create small, .priv-btn-join small { display: block; font-size: 10px; font-weight: 600; opacity: .8; margin-top: 2px; letter-spacing: .3px; }
 .priv-leagues-list { gap: 8px; }
 .priv-league-card { padding: 11px 13px; gap: 11px; border-radius: 12px; }
 .plc-emoji { font-size: 24px; }
@@ -228,8 +229,7 @@ body.light ::-webkit-scrollbar-thumb { background: rgba(168,132,44,.30); }
 
 /* Подсказка про лимит участников (шапка списка лиг) */
 .priv-hint {
-  display: flex; align-items: center; gap: 7px;
-  font-size: 11px; color: var(--hint);
+  font-size: 11px; color: var(--hint); line-height: 1.5;
   background: var(--surface); border: 1px dashed var(--line);
   border-radius: 10px; padding: 8px 11px; margin-bottom: 12px;
 }
@@ -5028,8 +5028,9 @@ function renderPrivateLeaguesList(root) {
   var maxM = STATE.privMaxMembers || 20;
 
   var html = '<div class="priv-hint">👥 В лигу — <b>до ' + maxM + ' участников</b>. Друзья входят по коду приглашения</div>';
+  var createPrice = STATE.myCreatedLeagues ? '100 Stars (звёзд)' : 'бесплатно';
   html += '<div class="priv-actions">' +
-    '<button class="priv-btn-create" onclick="openCreateLeagueModal()">+ Создать лигу</button>' +
+    '<button class="priv-btn-create" onclick="openCreateLeagueModal()">+ Создать лигу<small>' + createPrice + '</small></button>' +
     '<button class="priv-btn-join" onclick="openJoinLeagueModal()">🎟 Войти по коду</button>' +
   '</div>';
 
@@ -5164,91 +5165,107 @@ function loadLeagueMatchesList(leagueId) {
   callServer('miniApp_getLeagueMatchesList', leagueId, CHAT_ID, USER_NAME)
     .then(function(res) {
       if (!res || !res.ok || !res.matches.length) {
-        box.innerHTML = '<div class="empty" style="padding:10px">Нет добавленных матчей.</div>';
+        box.innerHTML = '<div class="empty" style="padding:10px">Нет добавленных матчей.<br>Добавьте кнопкой «+ Добавить».</div>';
         return;
       }
 
+      var matches = res.matches;
       var html = '';
-      res.matches.forEach(function(m, idx) {
+      matches.forEach(function(m, idx) {
+        var already = m.userPrediction && m.userPrediction.outcome;
         var isStarted = false;
         if (m.matchDateStr) {
           if (new Date().getTime() >= new Date(m.matchDateStr).getTime()) isStarted = true;
         }
 
-        var scoreStr = m.realScore ? '<b style="color:var(--win)">' + escapeHtml(m.realScore) + '</b>' : '';
+        var parts = String(m.matchName).split(/\s+[-–—]\s+/);
+        var team1 = parts[0] || '';
+        var team2 = parts[1] || '';
 
-        html += '<div class="league-match-item" data-index="' + idx + '">' +
-          '<div class="info">' +
-            '<div class="name">' + escapeHtml(m.matchName) + '</div>' +
-            '<div class="time">' + escapeHtml(m.timeStr) + ' · ' + escapeHtml(m.leagueCode) + '</div>' +
-          '</div>';
-          
-        if (scoreStr) {
-          html += '<div style="font-size:16px;margin-left:10px">' + scoreStr + '</div>';
-        }
-        html += '</div>';
+        var cardClass = 'match-card';
+        if (already) cardClass += ' done';
 
-        // Блок прогноза
-        if (!m.realScore) {
-          html += '<div class="league-match-pred" id="leaguePredBox-' + idx + '">';
-          
-          if (isStarted) {
-            html += '<div style="text-align:center;font-size:12px;color:var(--hint)">⏳ Матч начался, прогнозы закрыты</div>';
-          } else if (m.userPrediction) {
-            html += '<div class="pred-done" style="padding:6px">' +
-              '<div class="pred-done-left">' +
-                '<div class="pred-done-label">Ваш прогноз</div>' +
-                '<div class="pred-done-value">' + escapeHtml(m.userPrediction.outcome) + ' — ' + escapeHtml(m.userPrediction.score) + '</div>' +
+        var myPickHtml = already
+          ? '<div class="my-pick">' +
+              '<span class="mp-outcome">' + escapeHtml(m.userPrediction.outcome) + '</span>' +
+              '<span class="mp-score">' + escapeHtml(m.userPrediction.score) + '</span>' +
+              '<span class="mp-check">✓</span>' +
+            '</div>'
+          : '';
+
+        // Карточка матча — в стиле вкладки «Матчи»
+        html += '<div class="' + cardClass + '" data-idx="' + idx + '">';
+        html += '<div class="match-head">' + matchTeamsHtml(m, m.timeStr) + '</div>';
+        html += '<div class="match-side">';
+        if (m.realScore) {
+          if (already) html += myPickHtml;
+          html += '<div class="match-final">' + escapeHtml(String(m.realScore).replace('-', ':')) +
+            '<small>финал</small></div>';
+        } else if (already) {
+          html += myPickHtml;
+        } else if (isStarted) {
+          html += '<div class="match-locked">начался</div>';
+        } else {
+          html +=
+            '<div class="odds-row">' +
+              '<div class="odds-btn" data-outcome="П1">' +
+                '<span class="odds-label">П1</span>' +
+                '<span class="odds-sub">' + escapeHtml(team1) + '</span>' +
               '</div>' +
-              '<div class="pred-done-check">✓</div>' +
-            '</div>';
-          } else {
-            // Рисуем кнопки
-            html += '<div class="league-odds-row">' +
-              '<div class="league-odds-btn" data-outcome="П1">П1</div>' +
-              '<div class="league-odds-btn" data-outcome="Ничья">X</div>' +
-              '<div class="league-odds-btn" data-outcome="П2">П2</div>' +
+              '<div class="odds-btn" data-outcome="Ничья">' +
+                '<span class="odds-label">X</span>' +
+                '<span class="odds-sub">ничья</span>' +
+              '</div>' +
+              '<div class="odds-btn" data-outcome="П2">' +
+                '<span class="odds-label">П2</span>' +
+                '<span class="odds-sub">' + escapeHtml(team2) + '</span>' +
+              '</div>' +
             '</div>' +
-            '<div class="league-score-row" id="leagueScoreRow-' + idx + '">' +
-              '<input type="tel" inputmode="numeric" maxlength="2" placeholder="0" id="leagueScoreHome-' + idx + '">' +
-              '<span>:</span>' +
-              '<input type="tel" inputmode="numeric" maxlength="2" placeholder="0" id="leagueScoreAway-' + idx + '">' +
-              '<button data-league-save="' + idx + '">ОК</button>' +
+            '<div class="score-inline" id="lgScoreRow-' + idx + '" style="display:none">' +
+              '<input type="tel" inputmode="numeric" maxlength="2" placeholder="0" id="lgScoreHome-' + idx + '">' +
+              '<span class="score-colon">:</span>' +
+              '<input type="tel" inputmode="numeric" maxlength="2" placeholder="0" id="lgScoreAway-' + idx + '">' +
+              '<button class="score-save" data-lgsave="' + idx + '">✓</button>' +
             '</div>';
-          }
-          html += '</div>';
         }
+        html += '</div></div>';
       });
-      
+
       box.innerHTML = html;
 
-      // Обработчики событий
-      res.matches.forEach(function(m, idx) {
-        var predBox = document.getElementById('leaguePredBox-' + idx);
-        if (!predBox || predBox.querySelector('.pred-done') || predBox.querySelector('div[style*="закрыты"]')) return;
+      // Обработчики: выбор исхода → счёт → сохранение
+      matches.forEach(function(m, idx) {
+        if (m.userPrediction && m.userPrediction.outcome) return;
+        if (m.realScore) return;
+        if (m.matchDateStr && new Date().getTime() >= new Date(m.matchDateStr).getTime()) return;
+
+        var card = box.querySelector('.match-card[data-idx="' + idx + '"]');
+        if (!card) return;
 
         var selectedOutcome = null;
-        var btns = predBox.querySelectorAll('.league-odds-btn');
-        
-        btns.forEach(function(btn) {
+        $$('.odds-btn', card).forEach(function(btn) {
           btn.addEventListener('click', function() {
-            btns.forEach(function(b) { b.classList.remove('selected'); });
+            $$('.odds-btn', card).forEach(function(b) { b.classList.remove('selected'); });
             btn.classList.add('selected');
             selectedOutcome = btn.dataset.outcome;
-            
-            var scoreRow = document.getElementById('leagueScoreRow-' + idx);
-            if (scoreRow) scoreRow.classList.add('visible');
+
+            var row = document.getElementById('lgScoreRow-' + idx);
+            if (row) {
+              row.style.display = 'flex';
+              var odds = card.querySelector('.odds-row');
+              if (odds) odds.style.display = 'none';
+            }
           });
         });
 
-        var saveBtn = predBox.querySelector('[data-league-save]');
+        var saveBtn = card.querySelector('[data-lgsave]');
         if (saveBtn) {
           saveBtn.addEventListener('click', function() {
             if (!selectedOutcome) { showToast('Выберите исход', 'error'); return; }
-            var h = document.getElementById('leagueScoreHome-' + idx).value.trim();
-            var a = document.getElementById('leagueScoreAway-' + idx).value.trim();
+            var h = document.getElementById('lgScoreHome-' + idx).value.trim();
+            var a = document.getElementById('lgScoreAway-' + idx).value.trim();
             if (!/^\d+$/.test(h) || !/^\d+$/.test(a)) { showToast('Введите счет', 'error'); return; }
-            
+
             saveLeaguePrediction(m.matchName, m.leagueCode, selectedOutcome, h + '-' + a, leagueId);
           });
         }
@@ -5586,7 +5603,7 @@ function openAddMatchesModal() {
         return;
       }
       if (!res.matches.length) {
-        listBox.innerHTML = '<div class="empty">Нет доступных матчей для добавления.</div>';
+        listBox.innerHTML = '<div class="empty">Нет предстоящих матчей.<br>Можно добавлять только те, что ещё не начались.</div>';
         return;
       }
 
