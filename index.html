@@ -216,8 +216,8 @@ body.light ::-webkit-scrollbar-thumb { background: rgba(168,132,44,.30); }
 }
 
 /* --- Лиги: компактный UI --- */
-.priv-actions { gap: 8px; margin-bottom: 12px; }
-.priv-btn-create, .priv-btn-join { padding: 10px 10px; font-size: 13px; border-radius: 12px; }
+.priv-actions { gap: 7px; margin-bottom: 12px; }
+.priv-btn-create, .priv-btn-join { padding: 9px 8px; font-size: 12.5px; border-radius: 12px; }
 .priv-leagues-list { gap: 8px; }
 .priv-league-card { padding: 11px 13px; gap: 11px; border-radius: 12px; }
 .plc-emoji { font-size: 24px; }
@@ -225,6 +225,36 @@ body.light ::-webkit-scrollbar-thumb { background: rgba(168,132,44,.30); }
 .plc-meta { margin-top: 3px; font-size: 10.5px; letter-spacing: .5px; }
 .plc-code { font-family: ui-monospace, monospace; letter-spacing: 1px; color: #cfc4ff; font-weight: 600; }
 .plc-arrow { font-size: 17px; }
+
+/* Подсказка про лимит участников (шапка списка лиг) */
+.priv-hint {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 11px; color: var(--hint);
+  background: var(--surface); border: 1px dashed var(--line);
+  border-radius: 10px; padding: 8px 11px; margin-bottom: 12px;
+}
+.priv-hint b { color: var(--text); font-weight: var(--fw-bold); }
+
+/* Блок «Как считаются очки» на экране лиги */
+.pl-rules {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-md); padding: 11px 13px; margin-bottom: 12px;
+}
+.pl-rules-title { font-size: 11px; font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 1px; color: var(--hint); margin-bottom: 8px; }
+.pl-rules-row { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; padding: 3px 0; }
+.pl-rules-row b { color: var(--accent-hi); font-weight: var(--fw-black); }
+.pl-rules-note { font-size: 10.5px; color: var(--hint); margin-top: 7px; border-top: 1px dashed var(--line); padding-top: 7px; line-height: 1.45; }
+
+/* Подпись под кодом приглашения */
+.pl-invite-sub { font-size: 11px; color: var(--hint); margin: -7px 0 10px; }
+
+/* Цена в модалке создания лиги */
+.create-price-note {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 11.5px; color: var(--hint);
+  margin: -4px 0 12px;
+}
+.create-price-note.stars { color: var(--accent-hi); font-weight: var(--fw-bold); }
 
 .content { padding: 14px 14px 24px; }
 
@@ -4984,6 +5014,8 @@ function loadPrivateLeagues() {
         return;
       }
       STATE.privateLeagues = res.leagues || [];
+      STATE.myCreatedLeagues = res.createdCount || 0;
+      STATE.privMaxMembers = res.maxMembers || 20;
       renderPrivateLeaguesList(root);
     })
     .catch(function (err) {
@@ -4993,15 +5025,17 @@ function loadPrivateLeagues() {
 
 function renderPrivateLeaguesList(root) {
   var leagues = STATE.privateLeagues || [];
+  var maxM = STATE.privMaxMembers || 20;
 
-  var html = '<div class="priv-actions">' +
+  var html = '<div class="priv-hint">👥 В лигу — <b>до ' + maxM + ' участников</b>. Друзья входят по коду приглашения</div>';
+  html += '<div class="priv-actions">' +
     '<button class="priv-btn-create" onclick="openCreateLeagueModal()">+ Создать лигу</button>' +
     '<button class="priv-btn-join" onclick="openJoinLeagueModal()">🎟 Войти по коду</button>' +
   '</div>';
 
   if (!leagues.length) {
     html += '<div class="empty">Вы пока не участвуете ни в одной лиге.<br>' +
-      'Создайте свою или присоединитесь по коду друзей!</div>';
+      'Первая лига — <b>бесплатно</b>!<br>Создайте свою или присоединитесь по коду друзей.</div>';
   } else {
     html += '<div class="priv-leagues-list">';
     leagues.forEach(function (l) {
@@ -5009,7 +5043,7 @@ function renderPrivateLeaguesList(root) {
         '<div class="plc-emoji">' + escapeHtml(l.emoji || '🏆') + '</div>' +
         '<div class="plc-body">' +
           '<div class="plc-name">' + escapeHtml(l.name) + '</div>' +
-          '<div class="plc-meta">' + l.membersCount + ' участн. · код <span class="plc-code">' +
+          '<div class="plc-meta">' + l.membersCount + '/' + maxM + ' участников · код <span class="plc-code">' +
             escapeHtml(l.inviteCode) + '</span></div>' +
         '</div>' +
         '<div class="plc-arrow">›</div>' +
@@ -5058,12 +5092,22 @@ function renderPrivateLeagueDetail(root, res) {
   '</div>';
 
   html += '<div class="pl-invite-box">' +
-    '<div class="pl-invite-label">Код приглашения</div>' +
+    '<div class="pl-invite-label">Код приглашения · ' + league.membersCount + '/' + (STATE.privMaxMembers || 20) + ' участников</div>' +
     '<div class="pl-invite-code" id="invCode">' + escapeHtml(league.inviteCode) + '</div>' +
+    '<div class="pl-invite-sub">Друзья вступают по коду — до ' + (STATE.privMaxMembers || 20) + ' человек</div>' +
     '<button class="pl-copy-btn" onclick="copyInviteCode()">📋 Копировать код</button>' +
     '<button class="pl-share-btn" onclick="shareInvite(\'' +
       escapeHtml(league.inviteCode) + '\', \'' +
-      escapeHtml(league.name).replace(/'/g, "\\'") + '\')">📤 Поделиться</button>' +
+      escapeHtml(league.name).replace(/'/g, "\\'") + '\')">📤 Пригласить друзей</button>' +
+  '</div>';
+
+  // Как считаются очки лиги
+  html += '<div class="pl-rules">' +
+    '<div class="pl-rules-title">Как считаются очки</div>' +
+    '<div class="pl-rules-row"><span>⚽ Точный счёт</span><b>+5</b></div>' +
+    '<div class="pl-rules-row"><span>↔️ Угадана разница голов</span><b>+3</b></div>' +
+    '<div class="pl-rules-row"><span>✅ Угадан исход</span><b>+1</b></div>' +
+    '<div class="pl-rules-note">Счёт идёт только в матчах, добавленных в лигу, и только среди её участников. Очки лиги не добавляются в общий рейтинг.</div>' +
   '</div>';
 
   // Блок матчей лиги
@@ -5077,7 +5121,7 @@ function renderPrivateLeagueDetail(root, res) {
   html += '</div><div id="leagueMatchesList"><div class="loader"><div class="spinner"></div></div></div></div>';
 
   // Блок рейтинга
-  html += '<div style="font-weight:700;font-size:15px;margin-bottom:8px">Рейтинг</div>';
+  html += '<div style="font-weight:700;font-size:15px;margin-bottom:8px">Рейтинг лиги</div>';
   if (res.noPlayedYet) {
     html += '<div class="empty">Матчи ещё не начались.<br>Рейтинг появится после первых матчей.</div>';
   } else if (!rating.length) {
@@ -5291,18 +5335,25 @@ function openCreateLeagueModal() {
       '" data-emoji="' + e + '">' + e + '</button>';
   }).join('');
 
+  var isFirst = !STATE.myCreatedLeagues;
+  var priceNote = isFirst
+    ? '<div class="create-price-note">🎁 Первая лига — <b>бесплатно</b> · далее 100 ★</div>'
+    : '<div class="create-price-note stars">⭐ Создание лиги — 100 Telegram Stars</div>';
+  var btnText = isFirst ? 'Создать бесплатно' : 'Оплатить 100 ★ и создать';
+
   document.getElementById('createLeagueModalBody').innerHTML =
     '<div class="modal-head">' +
       '<h3>Создать лигу</h3>' +
       '<button class="modal-close" onclick="document.getElementById(\'createLeagueModal\').classList.remove(\'show\')">×</button>' +
     '</div>' +
-    '<div class="modal-sub">Придумайте название и эмодзи для лиги</div>' +
+    '<div class="modal-sub">До ' + (STATE.privMaxMembers || 20) + ' участников · друзья входят по коду</div>' +
+    priceNote +
     '<input type="text" id="newLeagueName" placeholder="Например: Лига коллег" maxlength="40" ' +
       'style="width:100%;padding:12px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;color:var(--text);font-size:14px;margin-bottom:12px">' +
     '<div class="emoji-row" id="emojiRow">' + emojiHtml + '</div>' +
     '<input type="text" id="newLeagueDesc" placeholder="Описание (необязательно)" maxlength="200" ' +
       'style="width:100%;padding:12px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;color:var(--text);font-size:14px;margin-bottom:12px">' +
-    '<button id="createLeagueBtn" style="width:100%;padding:12px;background:var(--accent);color:#0f1115;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer">Создать</button>';
+    '<button id="createLeagueBtn" style="width:100%;padding:12px;background:var(--accent);color:#0f1115;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer">' + btnText + '</button>';
 
   var emojiRow = document.getElementById('emojiRow');
   emojiRow.addEventListener('click', function (e) {
@@ -5325,17 +5376,24 @@ function submitCreateLeague() {
   if (!name) { showToast('Введите название', 'error'); return; }
 
   var btn = document.getElementById('createLeagueBtn');
+  var btnLabel = btn.textContent;
   btn.disabled = true; btn.textContent = 'Создание...';
 
     callServer('miniApp_createPrivateLeague', CHAT_ID, USER_NAME, name, emoji, desc)
     .then(function (res) {
+      if (res && res.ok && res.needPayment && res.invoiceUrl) {
+        // Платная лига: открываем счёт Telegram Stars
+        document.getElementById('createLeagueModal').classList.remove('show');
+        payForLeague_(res.invoiceUrl, res.token);
+        return;
+      }
       if (res && res.ok) {
         document.getElementById('createLeagueModal').classList.remove('show');
         showToast('Лига создана!', 'success');
         haptic('light');
         STATE.currentPrivateLeague = res.league.id;
         render();
-        
+
         // 👇 СРАЗУ ОТКРЫВАЕМ МОДАЛКУ ДОБАВЛЕНИЯ МАТЧЕЙ
         setTimeout(function() {
           openAddMatchesModal();
@@ -5343,13 +5401,65 @@ function submitCreateLeague() {
 
       } else {
         showToast((res && res.error) || 'Ошибка', 'error');
-        btn.disabled = false; btn.textContent = 'Создать';
+        btn.disabled = false; btn.textContent = btnLabel;
       }
     })
     .catch(function (err) {
       showToast('Ошибка: ' + (err.message || err), 'error');
-      btn.disabled = false; btn.textContent = 'Создать';
+      btn.disabled = false; btn.textContent = btnLabel;
     });
+}
+
+// ------------------------------------------------------------
+// Оплата лиги Telegram Stars: открываем счёт, ждём подтверждения,
+// поллим confirmLeaguePayment, после успеха открываем лигу
+// ------------------------------------------------------------
+function payForLeague_(invoiceUrl, token) {
+  var attempts = 0;
+  var finished = false;
+
+  function openLeague_(leagueId) {
+    if (finished) return; finished = true;
+    showToast('Лига создана!', 'success');
+    haptic('light');
+    STATE.currentPrivateLeague = leagueId;
+    render();
+    setTimeout(function () { openAddMatchesModal(); }, 500);
+  }
+
+  function fail_(msg) {
+    if (finished) return; finished = true;
+    showToast(msg, 'error');
+  }
+
+  function poll() {
+    if (finished) return;
+    if (attempts++ > 30) { fail_('Оплата не подтвердилась. Если Stars списались — напишите в поддержку.'); return; }
+    callServer('miniApp_confirmLeaguePayment', CHAT_ID, USER_NAME, token)
+      .then(function (r) {
+        if (r && r.ok && r.league) { openLeague_(r.league.id); }
+        else if (r && r.pending) { setTimeout(poll, 4000); }
+        else { fail_((r && r.error) || 'Ошибка создания лиги'); }
+      })
+      .catch(function () { setTimeout(poll, 4000); });
+  }
+
+  if (tg && typeof tg.openInvoice === 'function') {
+    try {
+      tg.openInvoice(invoiceUrl, function (status) {
+        if (status === 'paid' || status === 'pending') { poll(); }
+        else if (status === 'cancelled') { fail_('Оплата отменена'); }
+        else { fail_('Оплата не удалась'); }
+      });
+      return;
+    } catch (e) { console.warn('openInvoice error', e); }
+  }
+  // Фолбэк: открываем счёт ссылкой и поллим подтверждение
+  try {
+    if (tg && typeof tg.openLink === 'function') tg.openLink(invoiceUrl);
+    else window.open(invoiceUrl, '_blank');
+  } catch (e) { console.warn(e); }
+  poll();
 }
 
 function openJoinLeagueModal() {
@@ -5370,7 +5480,7 @@ function openJoinLeagueModal() {
       '<h3>Войти по коду</h3>' +
       '<button class="modal-close" onclick="document.getElementById(\'joinLeagueModal\').classList.remove(\'show\')">×</button>' +
     '</div>' +
-    '<div class="modal-sub">Введите 6-символьный код лиги</div>' +
+    '<div class="modal-sub">Введите 6-символьный код лиги<br>в лиге — до ' + (STATE.privMaxMembers || 20) + ' участников</div>' +
     '<input type="text" id="joinLeagueCode" placeholder="ABCDEF" maxlength="6" ' +
       'style="width:100%;padding:14px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;color:var(--text);font-size:22px;text-align:center;letter-spacing:6px;font-family:ui-monospace,monospace;text-transform:uppercase;margin-bottom:12px">' +
     '<button id="joinLeagueBtn" style="width:100%;padding:12px;background:var(--accent);color:#0f1115;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer">Войти</button>';
@@ -5562,7 +5672,7 @@ function renderMatches(app) {
   if (STATE.ratingMode === 'leagues') {
     var lhtml = '<div class="header header-back">' +
       '<button class="back-btn" id="leaguesBackBtn">← Матчи</button>' +
-      '<div class="hdr-txt"><h1>👥 Лиги</h1><div class="sub">Приватные лиги с друзьями</div></div>' +
+      '<div class="hdr-txt"><h1>👥 Лиги</h1><div class="sub">До 20 участников</div></div>' +
       bellHtml_() + '</div>';
     app.innerHTML = lhtml + '<div class="content" id="privRoot"></div>';
     var backBtn = $('#leaguesBackBtn', app);
