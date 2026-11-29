@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Прогнозы</title>
+<title>Третий Тайм</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -3387,7 +3387,7 @@ body.light .xh-item { background: rgba(29,26,18,.03); }
 <div id="app">
   <div class="loader" id="initialLoader">
     <div class="spinner"></div>
-    <div>Загрузка...</div>
+    <div>⚽ Третий Тайм</div>
   </div>
 </div>
 
@@ -5373,6 +5373,7 @@ function shareInvite(code, leagueName) {
   var deepLink = botUser ? 'https://t.me/' + botUser + '?start=league_' + code : '';
   var shareText = '🏆 Присоединяйся к моей лиге «' + leagueName + '»!\n\nКод: ' + code;
   if (deepLink) shareText += '\n\nИли перейди по ссылке: ' + deepLink;
+  shareText += '\n\n⚽ Третий Тайм — прогнозы на футбол с друзьями';
 
   var urlParam = deepLink || 'https://t.me/share/url';
   var shareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(urlParam) + '&text=' + encodeURIComponent(shareText);
