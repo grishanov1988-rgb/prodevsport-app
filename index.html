@@ -248,6 +248,52 @@ body.light ::-webkit-scrollbar-thumb { background: rgba(168,132,44,.30); }
 /* Подпись под кодом приглашения */
 .pl-invite-sub { font-size: 11px; color: var(--hint); margin: -7px 0 10px; }
 
+/* Компактные строки рейтинга лиги */
+.pl-rating { gap: 6px !important; }
+.pl-rating .pl-rating-row { padding: 9px 12px; gap: 9px; }
+.plr-pcts { font-size: 10.5px; color: var(--hint); margin-top: 2px; letter-spacing: .3px; }
+
+/* Карточка матча лиги: кнопка «Сравнить» — полной шириной снизу */
+.pl-card { flex-wrap: wrap; align-items: flex-start; }
+.pl-card .pl-compare-btn { flex: 0 0 100%; }
+
+/* Кнопка «Сравнить» на карточке матча лиги */
+.pl-compare-btn {
+  display: block; width: 100%; margin-top: 8px;
+  padding: 6px 0; border-radius: 8px;
+  background: transparent; border: 1px dashed var(--line);
+  color: var(--hint); font-size: 11px; font-weight: 600;
+  cursor: pointer; transition: .14s;
+}
+.pl-compare-btn:active { transform: scale(.98); color: var(--accent); border-color: var(--accent); }
+
+/* Модалка «Сравнить» */
+.cmp-counts { display: flex; gap: 8px; margin-bottom: 12px; }
+.cmp-count {
+  flex: 1; text-align: center; padding: 9px 4px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+}
+.cmp-count b { display: block; font-size: 17px; font-weight: var(--fw-black); color: var(--accent-hi); }
+.cmp-count span { font-size: 10px; color: var(--hint); letter-spacing: 1px; }
+.cmp-note { font-size: 11px; color: var(--hint); text-align: center; margin-bottom: 10px; }
+.cmp-mine { font-size: 12.5px; text-align: center; padding: 9px; background: var(--accent2); border-radius: 10px; }
+.cmp-mine-none { color: var(--hint); background: var(--surface); border: 1px dashed var(--line); }
+.cmp-final { font-size: 13px; text-align: center; margin-bottom: 10px; color: var(--text); }
+.cmp-final b { color: var(--accent-hi); }
+.cmp-table { display: flex; flex-direction: column; gap: 6px; }
+.cmp-row {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 12px; border-radius: 10px;
+  background: var(--surface); border: 1px solid var(--line);
+}
+.cmp-row.me { background: var(--accent2); border-color: rgba(230,196,108,.4); }
+.cmp-place { width: 26px; font-size: 13px; flex-shrink: 0; }
+.cmp-body { flex: 1; min-width: 0; }
+.cmp-name { font-size: 13px; font-weight: var(--fw-bold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmp-pred { font-size: 11px; color: var(--hint); margin-top: 1px; }
+.cmp-pts { font-weight: var(--fw-black); font-size: 14px; color: var(--accent-hi); }
+.cmp-pts-zero { color: var(--hint); }
+
 /* Цена в модалке создания лиги */
 .create-price-note {
   display: flex; align-items: center; justify-content: center; gap: 6px;
@@ -5132,11 +5178,12 @@ function renderPrivateLeagueDetail(root, res) {
     rating.forEach(function (r) {
       var isMe = r.userName === USER_NAME;
       var medal = r.place === 1 ? '🥇' : r.place === 2 ? '🥈' : r.place === 3 ? '🥉' : r.place + '.';
+      var d = r.dist || { p1: 0, x: 0, p2: 0 };
       html += '<div class="pl-rating-row' + (isMe ? ' me' : '') + '">' +
         '<div class="plr-place">' + medal + '</div>' +
         '<div class="plr-body">' +
           '<div class="plr-name">' + escapeHtml(r.userName) + (isMe ? ' (вы)' : '') + '</div>' +
-          '<div class="plr-sub">' + r.predictions + ' прогноз.</div>' +
+          '<div class="plr-pcts">П1 ' + d.p1 + '% · X ' + d.x + '% · П2 ' + d.p2 + '%</div>' +
         '</div>' +
         '<div class="plr-points">' + r.points + '</div>' +
       '</div>';
@@ -5194,7 +5241,7 @@ function loadLeagueMatchesList(leagueId) {
           : '';
 
         // Карточка матча — в стиле вкладки «Матчи»
-        html += '<div class="' + cardClass + '" data-idx="' + idx + '">';
+        html += '<div class="' + cardClass + ' pl-card" data-idx="' + idx + '">';
         html += '<div class="match-head">' + matchTeamsHtml(m, m.timeStr) + '</div>';
         html += '<div class="match-side">';
         if (m.realScore) {
@@ -5228,10 +5275,22 @@ function loadLeagueMatchesList(leagueId) {
               '<button class="score-save" data-lgsave="' + idx + '">✓</button>' +
             '</div>';
         }
-        html += '</div></div>';
+        html += '</div>';
+        html += '<button class="pl-compare-btn" data-cmp="' + idx + '">📊 Сравнить</button>';
+        html += '</div>';
       });
 
       box.innerHTML = html;
+
+      // Кнопка «Сравнить» на каждой карточке
+      $$('.pl-compare-btn', box).forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          var cIdx = parseInt(btn.dataset.cmp, 10);
+          var cm = matches[cIdx];
+          if (cm) openLeagueCompare(leagueId, cm.id, cm.matchName);
+        });
+      });
 
       // Обработчики: выбор исхода → счёт → сохранение
       matches.forEach(function(m, idx) {
@@ -5266,7 +5325,7 @@ function loadLeagueMatchesList(leagueId) {
             var a = document.getElementById('lgScoreAway-' + idx).value.trim();
             if (!/^\d+$/.test(h) || !/^\d+$/.test(a)) { showToast('Введите счет', 'error'); return; }
 
-            saveLeaguePrediction(m.matchName, m.leagueCode, selectedOutcome, h + '-' + a, leagueId);
+            saveLeaguePrediction(m.id, leagueId, selectedOutcome, h + '-' + a);
           });
         }
       });
@@ -5645,13 +5704,11 @@ function openAddMatchesModal() {
   });
 }
 
-function saveLeaguePrediction(matchName, leagueCode, outcome, score, leagueId) {
+function saveLeaguePrediction(matchId, leagueId, outcome, score) {
   showToast('Сохранение...');
-  callServer('miniApp_savePrediction', {
-    chatId: CHAT_ID,
-    userName: USER_NAME,
-    matchName: matchName,
-    leagueCode: leagueCode,
+  callServer('miniApp_saveLeaguePrediction', {
+    leagueId: leagueId,
+    matchId: matchId,
     outcome: outcome,
     score: score
   })
@@ -5659,25 +5716,118 @@ function saveLeaguePrediction(matchName, leagueCode, outcome, score, leagueId) {
     if (res.ok) {
       showToast('Прогноз сохранен', 'success');
       haptic('light');
-      
+
       if (res.xp) {
         showXPToast('+' + res.xp.xpGained + ' XP');
         if (res.xp.leveledUp) setTimeout(function(){ showLevelUp(res.xp.level); }, 600);
       }
-      
+
       // Перезагружаем список матчей лиги
       loadLeagueMatchesList(leagueId);
-      
-      // 👇 ВАЖНО: Заново запрашиваем бутстрап, чтобы обновить глобальные очки, не ломая приложение
+
+      // Обновляем геймификацию, не ломая приложение
       callServer('miniApp_getBootstrap', CHAT_ID, USER_NAME).then(function(data) {
         if (data && data.ok) STATE.bootstrap = data;
       });
-      
+
     } else {
       showToast(res.error || 'Ошибка', 'error');
     }
   })
   .catch(function(err) { showToast('Ошибка: ' + (err.message || err), 'error'); });
+}
+
+// ------------------------------------------------------------
+// «Сравнить» — прогнозы участников лиги на матч.
+// До конца матча: только счётчики П1/X/П2 (без имён).
+// После: полная таблица с очками.
+// ------------------------------------------------------------
+function openLeagueCompare(leagueId, matchId, matchName) {
+  var backdrop = document.getElementById('leagueCompareModal');
+  if (!backdrop) {
+    backdrop = document.createElement('div');
+    backdrop.id = 'leagueCompareModal';
+    backdrop.className = 'modal-backdrop';
+    backdrop.innerHTML = '<div class="modal" id="leagueCompareBody"></div>';
+    backdrop.addEventListener('click', function (e) {
+      if (e.target === backdrop) backdrop.classList.remove('show');
+    });
+    document.body.appendChild(backdrop);
+  }
+
+  var body = document.getElementById('leagueCompareBody');
+  body.innerHTML =
+    '<div class="modal-head">' +
+      '<h3>Сравнить прогнозы</h3>' +
+      '<button class="modal-close" onclick="document.getElementById(\'leagueCompareModal\').classList.remove(\'show\')">×</button>' +
+    '</div>' +
+    '<div class="modal-sub">' + escapeHtml(matchName || '') + '</div>' +
+    '<div class="loader"><div class="spinner"></div></div>';
+  backdrop.classList.add('show');
+
+  callServer('miniApp_getLeagueMatchComparison', CHAT_ID, USER_NAME, leagueId, matchId)
+    .then(function (res) {
+      if (!res || !res.ok) {
+        body.innerHTML =
+          '<div class="modal-head"><h3>Сравнить прогнозы</h3>' +
+          '<button class="modal-close" onclick="document.getElementById(\'leagueCompareModal\').classList.remove(\'show\')">×</button></div>' +
+          '<div class="empty">' + escapeHtml((res && res.error) || 'Ошибка загрузки') + '</div>';
+        return;
+      }
+      renderLeagueCompare(body, res, leagueId, matchId, matchName);
+    })
+    .catch(function () {
+      body.innerHTML =
+        '<div class="modal-head"><h3>Сравнить прогнозы</h3>' +
+        '<button class="modal-close" onclick="document.getElementById(\'leagueCompareModal\').classList.remove(\'show\')">×</button></div>' +
+        '<div class="empty">Ошибка загрузки</div>';
+    });
+}
+
+function renderLeagueCompare(body, res, leagueId, matchId, matchName) {
+  var html =
+    '<div class="modal-head">' +
+      '<h3>Сравнить прогнозы</h3>' +
+      '<button class="modal-close" onclick="document.getElementById(\'leagueCompareModal\').classList.remove(\'show\')">×</button>' +
+    '</div>' +
+    '<div class="modal-sub">' + escapeHtml(res.matchName || matchName || '') + '</div>';
+
+  // Сводка исходов
+  html += '<div class="cmp-counts">' +
+    '<div class="cmp-count"><b>' + (res.counts && res.counts['П1'] || 0) + '</b><span>П1</span></div>' +
+    '<div class="cmp-count"><b>' + (res.counts && res.counts['Ничья'] || 0) + '</b><span>X</span></div>' +
+    '<div class="cmp-count"><b>' + (res.counts && res.counts['П2'] || 0) + '</b><span>П2</span></div>' +
+  '</div>';
+
+  if (!res.ended) {
+    html += '<div class="cmp-note">🔒 Чужие прогнозы откроются после конца матча</div>';
+    if (res.myPrediction) {
+      html += '<div class="cmp-mine">Ваш прогноз: <b>' + escapeHtml(res.myPrediction.outcome) +
+        ' ' + escapeHtml(String(res.myPrediction.score).replace('-', ':')) + '</b></div>';
+    } else {
+      html += '<div class="cmp-mine cmp-mine-none">Вы ещё не сделали прогноз на этот матч</div>';
+    }
+  } else {
+    html += '<div class="cmp-final">Счёт матча: <b>' + escapeHtml(String(res.realScore).replace('-', ':')) + '</b></div>';
+    html += '<div class="cmp-table">';
+    (res.rows || []).forEach(function (r, i) {
+      var medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1) + '.';
+      var ptsHtml = r.points > 0
+        ? '<span class="cmp-pts">+' + r.points + '</span>'
+        : '<span class="cmp-pts cmp-pts-zero">0</span>';
+      html += '<div class="cmp-row' + (r.isMe ? ' me' : '') + '">' +
+        '<div class="cmp-place">' + medal + '</div>' +
+        '<div class="cmp-body">' +
+          '<div class="cmp-name">' + escapeHtml(r.userName) + (r.isMe ? ' (вы)' : '') + '</div>' +
+          '<div class="cmp-pred">' + escapeHtml(r.outcome) + ' ' + escapeHtml(String(r.score).replace('-', ':')) + '</div>' +
+        '</div>' +
+        ptsHtml +
+      '</div>';
+    });
+    html += '</div>';
+  }
+
+  body.innerHTML = html;
 }
 
 function renderMatches(app) {
