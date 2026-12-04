@@ -3195,6 +3195,26 @@ body.light .battle-timeline { background: rgba(29,26,18,.04); }
 .rating-me-bar .nm small { color: var(--accent); font-weight: var(--fw-bold); }
 .rating-me-bar .pts { color: var(--accent); font-weight: var(--fw-black); font-size: 16px; }
 
+/* --- 🔥 Стрик входа и достижения --- */
+.pf-streak{display:flex;align-items:center;gap:10px;margin:10px 0;padding:12px 14px;border-radius:14px;background:linear-gradient(120deg,rgba(47,208,122,.14),rgba(10,14,11,.4));border:1px solid rgba(47,208,122,.3)}
+.pf-streak-flame{font-size:22px}
+.pf-streak-txt{flex:1;font-size:13px}
+.pf-streak-txt b{color:var(--accent)}
+.pf-streak-hint{font-size:11px;color:var(--hint);font-weight:600}
+.ach-head{font-size:13px;font-weight:700;color:var(--hint);margin:14px 0 8px}
+.ach-head b{color:var(--accent)}
+
+/* --- 🏆 Итоги тура --- */
+.tour-summary{margin:10px 0 14px;padding:14px 16px;border-radius:16px;background:linear-gradient(160deg,var(--accent2),rgba(10,14,11,.6));border:1px solid rgba(47,208,122,.35);box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.tour-summary .ts-title{font-weight:800;font-size:14.5px;margin-bottom:10px;color:#8ff2bd}
+.tour-summary .ts-winner,.tour-summary .ts-me{display:flex;align-items:center;gap:8px;padding:7px 0}
+.tour-summary .ts-medal{font-size:16px;min-width:26px}
+.tour-summary .ts-name{flex:1;font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tour-summary .ts-pts{font-weight:800;color:var(--accent)}
+.tour-summary .ts-me{border-top:1px dashed rgba(47,208,122,.3);margin-top:4px}
+.tour-summary .ts-sub{font-size:11.5px;color:var(--hint);padding-left:34px}
+.tour-summary .ts-sub-muted{font-style:italic;padding:6px 0 2px}
+
 /* --- Кнопка «Повторить» при ошибках сети --- */
 .retry-box { text-align: center; padding: 26px 16px; color: var(--hint); font-size: 13px; line-height: 1.6; }
 .retry-btn {
@@ -5027,7 +5047,9 @@ function bindTourRating(app) {
 
 function loadTours(leagueCode, autoSelectLast) {
   var body = $('#tourRatingBody');
-  if (body) body.innerHTML = '<div class="loader"><div class="spinner"></div></div>';
+  if (body) body.innerHTML = '<div class="skel-rating-row" style="height:56px;margin-bottom:8px"></div>' +
+    '<div class="skel-rating-row" style="height:56px;margin-bottom:8px"></div>' +
+    '<div class="skel-rating-row" style="height:56px"></div>';
 
   callServer('miniApp_getAvailableTours', leagueCode)
     .then(function (res) {
@@ -5080,7 +5102,9 @@ function updateTourSelect(leagueCode) {
 
 function loadTourRating(leagueCode, tourNumber) {
   var body = $('#tourRatingBody');
-  if (body) body.innerHTML = '<div class="loader"><div class="spinner"></div></div>';
+  if (body) body.innerHTML = '<div class="skel-rating-row" style="height:56px;margin-bottom:8px"></div>' +
+    '<div class="skel-rating-row" style="height:56px;margin-bottom:8px"></div>' +
+    '<div class="skel-rating-row" style="height:56px"></div>';
 
   callServer('miniApp_getTourRating', leagueCode, tourNumber)
     .then(function (res) {
@@ -5115,6 +5139,30 @@ function renderTourRatingList() {
       '<div class="tour-info-box"><div class="num">' + data.playedMatches + '</div><div class="lbl">Сыграно</div></div>' +
       '<div class="tour-info-box"><div class="num">' + rating.length + '</div><div class="lbl">Участников</div></div>' +
     '</div>';
+
+  // 🏆 Итоги тура — показываем, когда тур полностью сыгран
+  if (rating.length && data.totalMatches > 0 && data.playedMatches >= data.totalMatches) {
+    var winner = rating[0];
+    var meRow = null;
+    for (var wi = 0; wi < rating.length; wi++) { if (rating[wi].userName === USER_NAME) { meRow = rating[wi]; break; } }
+    html += '<div class="tour-summary">' +
+      '<div class="ts-title">🏆 Итоги ' + (data.tournament || data.tourNumber || '') + ' тура</div>' +
+      '<div class="ts-winner">' +
+        '<span class="ts-medal">🥇</span>' +
+        '<span class="ts-name">' + escapeHtml(winner.userName) + '</span>' +
+        '<span class="ts-pts">' + winner.points + ' очк.</span>' +
+      '</div>' +
+      '<div class="ts-sub">Точных счётов: ' + winner.exactCount + ' · Исходов: ' + winner.outcomeCount + '</div>' +
+      (meRow
+        ? '<div class="ts-me">' +
+            '<span class="ts-medal">' + (meRow.place <= 3 ? ['🥇','🥈','🥉'][meRow.place-1] : meRow.place + '.') + '</span>' +
+            '<span class="ts-name">Вы</span>' +
+            '<span class="ts-pts">+' + meRow.points + ' очк.</span>' +
+          '</div>' +
+          '<div class="ts-sub">✅ ' + meRow.exactCount + ' точных · 🎯 ' + meRow.diffCount + ' разниц · ⚖️ ' + meRow.outcomeCount + ' исходов</div>'
+        : '<div class="ts-sub ts-sub-muted">Вы не участвовали в этом туре</div>') +
+    '</div>';
+  }
 
   if (!rating.length) {
     if (data.playedMatches === 0) {
@@ -5184,7 +5232,9 @@ function renderTourRatingList() {
 function loadPrivateLeagues() {
   var root = document.getElementById('privRoot');
   if (!root) return;
-  root.innerHTML = '<div class="loader"><div class="spinner"></div></div>';
+  root.innerHTML = '<div class="skel-pred-row" style="height:84px;margin-bottom:10px"></div>' +
+    '<div class="skel-pred-row" style="height:84px;margin-bottom:10px"></div>' +
+    '<div class="skel-pred-row" style="height:84px"></div>';
 
   callServer('miniApp_getMyPrivateLeagues', CHAT_ID, USER_NAME)
     .then(function (res) {
@@ -5247,7 +5297,10 @@ function renderPrivateLeaguesList(root) {
 function loadPrivateLeagueDetail(leagueId) {
   var root = document.getElementById('privRoot');
   if (!root) return;
-  root.innerHTML = '<div class="loader"><div class="spinner"></div></div>';
+  root.innerHTML = '<div class="skel-rating-row" style="height:56px;margin-bottom:8px"></div>' +
+    '<div class="skel-rating-row" style="height:56px;margin-bottom:8px"></div>' +
+    '<div class="skel-rating-row" style="height:56px;margin-bottom:8px"></div>' +
+    '<div class="skel-rating-row" style="height:56px"></div>';
 
   callServer('miniApp_getPrivateLeagueRating', leagueId, CHAT_ID, USER_NAME)
     .then(function (res) {
@@ -6137,6 +6190,16 @@ function renderLeagueMatchesView(app, leagues, leagueCode) {
   loadMatches(leagueCode);
 }
 
+/* 🔢 Склонение числительных */
+function plural_(n, one, few, many) {
+  n = Math.abs(n) % 100;
+  var d = n % 10;
+  if (n > 10 && n < 20) return many;
+  if (d > 1 && d < 5) return few;
+  if (d === 1) return one;
+  return many;
+}
+
 /* Подпись дня для матча: «Сегодня · 29 ноября» */
 function matchDateLabel_(iso) {
   if (!iso) return '';
@@ -6332,6 +6395,7 @@ function renderMatchesList(leagueCode) {
 
     $$('.odds-btn', card).forEach(function(btn) {
       btn.addEventListener('click', function() {
+        haptic('light');
         $$('.odds-btn', card).forEach(function(b) { b.classList.remove('selected'); });
         btn.classList.add('selected');
 
@@ -7074,11 +7138,23 @@ function renderProfile(app) {
   var safeUsername = (TG_USER && TG_USER.username) ? '@' + TG_USER.username : '';
   var isLight = document.body.classList.contains('light');
 
-  var achHtml = ach.length
-    ? '<div class="ach-list">' + ach.map(function(a){
-        return '<div class="ach-badge">' + escapeHtml(a.name) + '</div>';
-      }).join('') + '</div>'
-    : '<div class="pf-empty">Пока нет достижений</div>';
+  var achHtml =
+    '<div class="ach-head">🏆 Достижения <b>' + ach.length + '</b>' + (totalAch ? ' / ' + totalAch : '') + '</div>' +
+    (ach.length
+      ? '<div class="ach-list">' + ach.map(function(a){
+          return '<div class="ach-badge">' + escapeHtml(a.name) + '</div>';
+        }).join('') + '</div>'
+      : '<div class="pf-empty">Пока нет достижений</div>');
+
+  // 🔥 Стрик ежедневного входа
+  var loginStreak = (p.loginStreak && p.loginStreak.count) || 0;
+  var streakHtml = loginStreak > 0
+    ? '<div class="pf-streak">' +
+        '<span class="pf-streak-flame">🔥</span>' +
+        '<span class="pf-streak-txt"><b>' + loginStreak + '</b> ' + plural_(loginStreak, 'день', 'дня', 'дней') + ' входа подряд</span>' +
+        '<span class="pf-streak-hint">+' + (10 + Math.min(loginStreak + 1, 7) * 5) + ' XP завтра</span>' +
+      '</div>'
+    : '';
 
   app.innerHTML =
     '<div class="header"><div class="hdr-txt"><h1>Мой профиль</h1></div>' + bellHtml_() + '</div>' +
@@ -7099,6 +7175,7 @@ function renderProfile(app) {
         '</button>' +
       '</div>' +
       '<div id="pfXPCard"></div>' +
+      streakHtml +
       '<div class="pf-stats pf-stats-2" id="pfStats">' +
           '<div class="pf-stat"><div class="pf-stat-num">—</div><div class="pf-stat-lbl">Очков</div></div>' +
           '<div class="pf-stat"><div class="pf-stat-num">—</div><div class="pf-stat-lbl">Прогнозов</div></div>' +
@@ -7353,6 +7430,7 @@ $$('.nav-item').forEach(function(el) {
     // Запоминаем позицию скролла текущей вкладки и просим восстановить для новой
     TAB_SCROLL[STATE.tab] = window.scrollY;
     SCROLL_RESTORE = el.dataset.tab;
+    haptic('light');
 
     STATE.tab = el.dataset.tab;
     STATE.selectedMatch = null;
@@ -7521,6 +7599,13 @@ function bootstrap() {
       
       STATE.bootstrap = data;
       render();
+      // 🔥 Ежедневный бонус входа
+      if (data.profile && data.profile.loginStreak && data.profile.loginStreak.awarded) {
+        setTimeout(function () {
+          showToast('🔥 День ' + data.profile.loginStreak.count + ' подряд! +' + data.profile.loginStreak.xp + ' XP', 'success');
+          haptic('medium');
+        }, 900);
+      }
       // Бейдж «!» на Магазине, пока доступно бесплатное вращение колеса
       callServer('miniApp_getWheelStatus', CHAT_ID, USER_NAME)
         .then(function (w) {
