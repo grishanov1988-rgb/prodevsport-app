@@ -3151,6 +3151,60 @@ body.light .battle-timeline { background: rgba(29,26,18,.04); }
 }
 .nav-item .nav-badge.show { display: flex; }
 
+/* --- Зелёная точка на вкладке «Матчи»: есть матчи без прогноза --- */
+.nav-item .nav-dot {
+  position: absolute; top: 4px; right: 22%;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(47,208,122,.8);
+  display: none;
+}
+.nav-item .nav-dot.show { display: block; }
+
+/* --- Дата-разделители в списке матчей --- */
+.match-date-sep {
+  display: flex; align-items: center; gap: 10px;
+  margin: 14px 2px 8px;
+  font-size: 11px; font-weight: var(--fw-bold);
+  text-transform: uppercase; letter-spacing: 1.1px;
+  color: var(--hint);
+}
+.match-date-sep::before, .match-date-sep::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line), transparent);
+}
+.match-date-sep:first-child { margin-top: 4px; }
+
+/* --- Закреплённая строка «вы» в рейтинге --- */
+.rating-row.me, .tour-rating-row.me {
+  background: var(--accent2);
+  border: 1px solid rgba(47,208,122,.35);
+}
+.rating-me-bar {
+  position: fixed; left: 12px; right: 12px;
+  bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 14px; border-radius: 14px;
+  background: linear-gradient(180deg, #1d241d 0%, #151b15 100%);
+  border: 1px solid rgba(47,208,122,.5);
+  box-shadow: 0 10px 30px rgba(0,0,0,.55), 0 0 18px rgba(47,208,122,.18);
+}
+.rating-me-bar .rank { color: var(--accent); font-weight: var(--fw-black); min-width: 26px; }
+.rating-me-bar .nm { flex: 1; font-weight: var(--fw-bold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rating-me-bar .nm small { color: var(--accent); font-weight: var(--fw-bold); }
+.rating-me-bar .pts { color: var(--accent); font-weight: var(--fw-black); font-size: 16px; }
+
+/* --- Кнопка «Повторить» при ошибках сети --- */
+.retry-box { text-align: center; padding: 26px 16px; color: var(--hint); font-size: 13px; line-height: 1.6; }
+.retry-btn {
+  margin-top: 12px; padding: 10px 22px;
+  background: var(--accent); color: var(--on-accent);
+  border: none; border-radius: 10px; font-weight: var(--fw-bold); font-size: 13px;
+  cursor: pointer;
+}
+.retry-btn:active { transform: scale(.96); }
+
 /* --- Колесо фортуны --- */
 .wheel-card {
   background: linear-gradient(160deg, #191922 0%, #101018 100%);
@@ -3404,6 +3458,7 @@ body.light .xh-item { background: rgba(29,26,18,.03); }
   <div class="nav-item" data-tab="matches">
     <span class="ico"><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 7 V25 M27 7 V25 M5 7 H27" stroke="#e8ecf2" stroke-width="2.1" stroke-linecap="round"/><path d="M9.5 7 V25 M14 7 V25 M18.5 7 V25 M23 7 V25" stroke="#9aa3b2" stroke-width="0.8" opacity=".5"/><path d="M5 12 H27 M5 17 H27 M5 22 H27" stroke="#9aa3b2" stroke-width="0.8" opacity=".5"/><path d="M5 7 V2.8" stroke="#c9d2de" stroke-width="1.4" stroke-linecap="round"/><path d="M5 2.8 L10 4.1 L5 5.6 Z" fill="#e5703c"/><circle cx="25.2" cy="11" r="4.7" fill="#f5f6f8" stroke="#2e3238" stroke-width="1.03"/><path d="M25.2 8.42 l1.97 1.41 -0.75 2.35 h-2.44 l-0.75 -2.35 z" fill="#22252b"/><circle cx="21.81" cy="11.85" r="1.03" fill="#22252b"/><circle cx="28.40" cy="13.44" r="1.03" fill="#22252b"/></svg></span>
     <span class="nav-label">Матчи</span>
+    <span class="nav-dot"></span>
   </div>
 
   <div class="nav-item" data-tab="predictions">
@@ -3749,7 +3804,8 @@ function renderShop(app) {
     renderShopContent();
   }).catch(function (err) {
     document.getElementById('shopContent').innerHTML =
-      '<div class="empty">Ошибка: ' + escapeHtml(err.message || err) + '</div>';
+      '<div class="retry-box">Ошибка: ' + escapeHtml(err.message || err) +
+      '<br><button class="retry-btn" onclick="render()">🔄 Повторить</button></div>';
   });
 }
 
@@ -4569,6 +4625,48 @@ function callServer(fn) {
   });
 }
 
+var TAB_SCROLL = {};      // позиции скролла по вкладкам
+var SCROLL_RESTORE = null; // вкладка, для которой восстанавливаем скролл
+
+function restoreTabScroll_() {
+  var key = SCROLL_RESTORE;
+  SCROLL_RESTORE = null;
+  if (!key) return;
+  var pos = TAB_SCROLL[key];
+  if (pos == null || pos <= 0) return;
+  setTimeout(function () {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    window.scrollTo(0, Math.min(pos, Math.max(max, 0)));
+  }, 80);
+}
+
+/* Зелёная точка на вкладке «Матчи», пока есть матчи без прогноза */
+function updateMatchesDot_() {
+  var item = document.querySelector('.nav-item[data-tab="matches"]');
+  if (!item) return;
+  var dot = item.querySelector('.nav-dot');
+  var matches = (STATE.bootstrap && STATE.bootstrap.matches) || [];
+  var now = Date.now();
+  var show = false;
+  for (var i = 0; i < matches.length; i++) {
+    var m = matches[i];
+    if (m.realScore) continue;
+    if (m.userPrediction && m.userPrediction.outcome) continue;
+    if (m.matchDateStr && new Date(m.matchDateStr).getTime() < now) continue;
+    show = true;
+    break;
+  }
+  if (show && !dot) {
+    dot = document.createElement('span');
+    dot.className = 'nav-dot show';
+    item.appendChild(dot);
+  } else if (!show && dot) {
+    dot.remove();
+  } else if (dot) {
+    dot.classList.toggle('show', show);
+  }
+}
+
 function render() {
   var app = $('#app');
   var nav = $('#nav');
@@ -4576,7 +4674,8 @@ function render() {
   $$('.nav-item').forEach(function(el) {
     el.classList.toggle('active', el.dataset.tab === STATE.tab);
   });
-  setTimeout(function() { updateBellBadge_(); refreshNotifs_(); }, 0);
+  setTimeout(function() { updateBellBadge_(); refreshNotifs_(); updateMatchesDot_(); }, 0);
+  restoreTabScroll_();
 
   try {
     if (STATE.tab === 'rating')      return renderRating(app);
@@ -4751,11 +4850,18 @@ function renderTotalRatingBody(leagues) {
       '<button class="rating-share-btn" id="ratingShareBtn" title="Поделиться моим результатом">📤</button>' +
     '</div>';
 
+  // Моя позиция — для подсветки и закреплённой строки
+  var meIdx = -1;
+  for (var mi = 0; mi < rating.length; mi++) {
+    if (rating[mi].name === USER_NAME) { meIdx = mi; break; }
+  }
+
   html += '<div class="content" id="ratingList">';
   rating.forEach(function (r, idx) {
     var rank = idx + 1;
     if (rank <= 3) return; // топ-3 уже на подиуме
-    var cls = '';
+    var isMe = (r.name === USER_NAME);
+    var cls = isMe ? 'me' : '';
     var medal = rank + '.';
     var leaguesLine = leagueCodes
       .filter(function (c) { return (r.leagues && r.leagues[c]) > 0; })
@@ -4775,6 +4881,7 @@ function renderTotalRatingBody(leagues) {
           '<div class="name um-user-link" data-user="' + escapeHtml(r.name) + '" ' +
             'style="cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px">' +
             escapeHtml(r.name) +
+            (isMe ? ' <small style="color:var(--accent);font-size:11px">(вы)</small>' : '') +
           '</div>' +
           (leaguesLine ? '<div class="leagues">' + leaguesLine + '</div>' : '') +
         '</div>' +
@@ -4782,6 +4889,17 @@ function renderTotalRatingBody(leagues) {
       '</div>';
   });
   html += '</div>';
+
+  // Закреплённая строка «вы», если я далеко за пределами первого экрана
+  if (meIdx >= 7) {
+    var meR = rating[meIdx];
+    html +=
+      '<div class="rating-me-bar" id="ratingMeBar">' +
+        '<div class="rank">' + (meIdx + 1) + '.</div>' +
+        '<div class="nm">' + escapeHtml(meR.name) + ' <small>(вы)</small></div>' +
+        '<div class="pts">' + meR.points + '</div>' +
+      '</div>';
+  }
   return html;
 }
 
@@ -4931,8 +5049,9 @@ function loadTours(leagueCode, autoSelectLast) {
       }
     })
     .catch(function (err) {
-      if (body) body.innerHTML = '<div class="tour-empty">Ошибка: ' +
-        escapeHtml(err.message || err) + '</div>';
+      if (body) body.innerHTML = '<div class="retry-box">Ошибка: ' +
+        escapeHtml(err.message || err) +
+        '<br><button class="retry-btn" onclick="loadTours(\'' + leagueCode + '\', false)">🔄 Повторить</button></div>';
     });
 }
 
@@ -4974,8 +5093,9 @@ function loadTourRating(leagueCode, tourNumber) {
       renderTourRatingList();
     })
     .catch(function (err) {
-      if (body) body.innerHTML = '<div class="tour-empty">Ошибка: ' +
-        escapeHtml(err.message || err) + '</div>';
+      if (body) body.innerHTML = '<div class="retry-box">Ошибка: ' +
+        escapeHtml(err.message || err) +
+        '<br><button class="retry-btn" onclick="loadTourRating(\'' + leagueCode + '\',' + tourNumber + ')">🔄 Повторить</button></div>';
     });
 }
 
@@ -5034,6 +5154,20 @@ function renderTourRatingList() {
       '</div>';
   });
 
+  // Закреплённая строка «вы» в рейтинге тура
+  var meTour = null;
+  for (var ti = 0; ti < rating.length; ti++) {
+    if (rating[ti].userName === USER_NAME && rating[ti].place > 7) { meTour = rating[ti]; break; }
+  }
+  if (meTour) {
+    html +=
+      '<div class="rating-me-bar" id="ratingMeBar">' +
+        '<div class="rank">' + meTour.place + '.</div>' +
+        '<div class="nm">' + escapeHtml(meTour.userName) + ' <small>(вы)</small></div>' +
+        '<div class="pts">' + meTour.points + '</div>' +
+      '</div>';
+  }
+
   body.innerHTML = html;
 
   $$('.tour-rating-row.um-user-link', body).forEach(function (el) {
@@ -5065,7 +5199,8 @@ function loadPrivateLeagues() {
       renderPrivateLeaguesList(root);
     })
     .catch(function (err) {
-      root.innerHTML = '<div class="empty">Ошибка: ' + escapeHtml(err.message || err) + '</div>';
+      root.innerHTML = '<div class="retry-box">Ошибка: ' + escapeHtml(err.message || err) +
+        '<br><button class="retry-btn" onclick="loadPrivateLeagues()">🔄 Повторить</button></div>';
     });
 }
 
@@ -5125,7 +5260,8 @@ function loadPrivateLeagueDetail(leagueId) {
       renderPrivateLeagueDetail(root, res);
     })
     .catch(function (err) {
-      root.innerHTML = '<div class="empty">Ошибка: ' + escapeHtml(err.message || err) + '</div>';
+      root.innerHTML = '<div class="retry-box">Ошибка: ' + escapeHtml(err.message || err) +
+        '<br><button class="retry-btn" onclick="loadPrivateLeagueDetail(' + leagueId + ')">🔄 Повторить</button></div>';
     });
 }
 
@@ -5331,7 +5467,7 @@ function loadLeagueMatchesList(leagueId) {
       });
     })
     .catch(function() {
-      box.innerHTML = '<div class="empty">Ошибка загрузки матчей</div>';
+      box.innerHTML = '<div class="retry-box">Ошибка загрузки матчей<br><button class="retry-btn" onclick="loadLeagueMatchesList(' + leagueId + ')">🔄 Повторить</button></div>';
     });
 }
 
@@ -6001,6 +6137,24 @@ function renderLeagueMatchesView(app, leagues, leagueCode) {
   loadMatches(leagueCode);
 }
 
+/* Подпись дня для матча: «Сегодня · 29 ноября» */
+function matchDateLabel_(iso) {
+  if (!iso) return '';
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  var now = new Date();
+  var dayStart = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
+  var diff = Math.round((dayStart(d) - dayStart(now)) / 86400000);
+  var months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  var base = d.getDate() + ' ' + months[d.getMonth()];
+  if (diff === 0) return 'Сегодня · ' + base;
+  if (diff === 1) return 'Завтра · ' + base;
+  if (diff === 2) return 'Послезавтра · ' + base;
+  if (diff === -1) return 'Вчера · ' + base;
+  var days = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+  return days[d.getDay()] + ', ' + base;
+}
+
 /* ⏳ Таймер обратного отсчёта до ближайшего матча */
 var _nextMatchTimerId = null;
 function startNextMatchTimer_(matches) {
@@ -6054,7 +6208,8 @@ function loadMatches(leagueCode) {
       renderMatchesList(leagueCode);
     })
     .catch(function(err) {
-      list.innerHTML = '<div class="empty">Ошибка: ' + escapeHtml(err.message || err) + '</div>';
+      list.innerHTML = '<div class="retry-box">Ошибка: ' + escapeHtml(err.message || err) +
+        '<br><button class="retry-btn" onclick="loadMatches(\'' + leagueCode + '\')">🔄 Повторить</button></div>';
     });
 }
 
@@ -6080,7 +6235,14 @@ function renderMatchesList(leagueCode) {
   }
 
   var html = '';
+  var lastDateLabel = null;
   matches.forEach(function(m, i) {
+    // Разделитель-дата между днями
+    var dLabel = matchDateLabel_(m.matchDateStr);
+    if (dLabel && dLabel !== lastDateLabel) {
+      html += '<div class="match-date-sep">' + escapeHtml(dLabel) + '</div>';
+      lastDateLabel = dLabel;
+    }
     var already = m.userPrediction && m.userPrediction.outcome;
     var sel = (!already && STATE.selectedMatch && STATE.selectedMatch.matchName === m.matchName) ? STATE.selectedMatch : null;
 
@@ -7187,6 +7349,10 @@ $$('.nav-item').forEach(function(el) {
       }
       return;
     }
+
+    // Запоминаем позицию скролла текущей вкладки и просим восстановить для новой
+    TAB_SCROLL[STATE.tab] = window.scrollY;
+    SCROLL_RESTORE = el.dataset.tab;
 
     STATE.tab = el.dataset.tab;
     STATE.selectedMatch = null;
