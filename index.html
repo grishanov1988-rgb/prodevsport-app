@@ -7460,7 +7460,10 @@ $$('.nav-item').forEach(function(el) {
     TAB_SCROLL[STATE.tab] = window.scrollY;
     SCROLL_RESTORE = el.dataset.tab;
     haptic('light');
-    maybeShowInterstitial_();
+    // ⚠️ Авто-показ interstitial ОТКЛЮЧЁН: модерация AdsGram отклоняет
+    // площадки с рекламой без явного согласия пользователя (п.5/п.7).
+    // Включать только если AdsGram одобрил такой формат.
+    if (window.ADSGRAM_INTERSTITIAL_ENABLED === true) maybeShowInterstitial_();
 
     STATE.tab = el.dataset.tab;
     STATE.selectedMatch = null;

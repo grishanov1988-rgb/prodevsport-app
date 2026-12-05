@@ -30,3 +30,11 @@ const ADSGRAM_BLOCK_INTERSTITIAL = "63783";  // ← Interstitial Block ID
 
 window.ADSGRAM_BLOCK_REWARDED = window.ADSGRAM_BLOCK_REWARDED || ADSGRAM_BLOCK_REWARDED;
 window.ADSGRAM_BLOCK_INTERSTITIAL = window.ADSGRAM_BLOCK_INTERSTITIAL || ADSGRAM_BLOCK_INTERSTITIAL;
+
+// ⚠️ Авто-показ межстраничной рекламы (при переключении вкладок).
+// ОТКЛЮЧЕНО (false): AdsGram отклонил платформу по п.5/п.7 правил —
+// реклама без явного согласия пользователя запрещена.
+// НЕ включайте без письменного одобрения AdsGram.
+window.ADSGRAM_INTERSTITIAL_ENABLED = window.ADSGRAM_INTERSTITIAL_ENABLED !== undefined
+  ? window.ADSGRAM_INTERSTITIAL_ENABLED
+  : false;
