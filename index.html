@@ -3225,6 +3225,13 @@ body.light .battle-timeline { background: rgba(29,26,18,.04); }
 /* Компактная точность */
 #pfAccuracy .ls-bar{padding:5px 0}
 #pfAccuracy .ls-bar-track{height:4px}
+/* 🎯 Строка «Задания» */
+.pf-quest-row{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 2px;padding:12px 14px;border-radius:13px;background:linear-gradient(120deg,rgba(47,208,122,.13),rgba(10,14,11,.35));border:1px solid rgba(47,208,122,.3);color:var(--text);font-family:inherit;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;text-align:left}
+.pf-quest-row:active{transform:scale(.97);border-color:rgba(47,208,122,.6);box-shadow:0 0 14px rgba(47,208,122,.22)}
+.pf-quest-ico{font-size:20px}
+.pf-quest-txt{font-weight:800;font-size:13px}
+.pf-quest-sub{flex:1;font-size:10.5px;color:var(--hint);text-align:right}
+.pf-quest-chev{font-size:16px;color:var(--accent);font-weight:800}
 /* Достижения — горизонтальная лента */
 .ach-count{color:var(--accent)}
 .ach-strip{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
@@ -7213,15 +7220,34 @@ function renderProfile(app) {
         : '<div class="pf-empty">Пока нет достижений</div>') +
     '</div>';
 
-  // 🎮 Меню — 4 плитки в ряд
-  var menuTiles =
-    '<button class="pf-tile" onclick="openCollection()"><span class="pf-tile-ico">📚</span><span>Коллекция</span></button>' +
-    '<button class="pf-tile" onclick="openTeamBuilder()"><span class="pf-tile-ico">⚽</span><span>Команда</span></button>' +
-    '<button class="pf-tile" onclick="openTeamBattle()"><span class="pf-tile-ico">⚔️</span><span>Битва</span></button>' +
-    '<button class="pf-tile" onclick="openQuestsModal()"><span class="pf-tile-ico">🎯</span><span>Задания</span></button>' +
-    '<button class="pf-tile" onclick="openNotifyModal()"><span class="pf-tile-ico">🔔</span><span>Уведомл.</span></button>' +
-    '<button class="pf-tile" onclick="scrollToStats()"><span class="pf-tile-ico">📊</span><span>Статистика</span></button>' +
-    '<button class="pf-tile" onclick="goTab(\'shop\')"><span class="pf-tile-ico">🎡</span><span>Фортуна</span></button>';
+  // 🎯 Задания — акцентная строка (уведомления — колокольчик в шапке)
+  var questRow =
+    '<button class="pf-quest-row" onclick="openQuestsModal()">' +
+      '<span class="pf-quest-ico">🎯</span>' +
+      '<span class="pf-quest-txt">Задания</span>' +
+      '<span class="pf-quest-sub">Ежедневные и недельные · XP</span>' +
+      '<span class="pf-quest-chev">›</span>' +
+    '</button>';
+
+  // 🎮 Игровой блок — отдельная секция из 3 карточек
+  var gameBlock =
+    '<div class="pf-game-block">' +
+      '<button class="pf-game-card" onclick="openCollection()">' +
+        '<span class="pf-game-ico">📚</span>' +
+        '<span class="pf-game-name">Коллекция</span>' +
+        '<span class="pf-game-sub">Карточки игроков</span>' +
+      '</button>' +
+      '<button class="pf-game-card" onclick="openTeamBuilder()">' +
+        '<span class="pf-game-ico">⚽</span>' +
+        '<span class="pf-game-name">Моя команда</span>' +
+        '<span class="pf-game-sub">Состав и рейтинг</span>' +
+      '</button>' +
+      '<button class="pf-game-card" onclick="openTeamBattle()">' +
+        '<span class="pf-game-ico">⚔️</span>' +
+        '<span class="pf-game-name">Битва</span>' +
+        '<span class="pf-game-sub">Сразить составы</span>' +
+      '</button>' +
+    '</div>';
 
   app.innerHTML =
     '<div class="header"><div class="hdr-txt"><h1>Профиль</h1></div>' + bellHtml_() + '</div>' +
@@ -7261,8 +7287,10 @@ function renderProfile(app) {
         '<div class="pf-mini-cell"><div class="pf-mini-num" id="pmAcc">—</div><div class="pf-mini-lbl">Точность</div></div>' +
         '<div class="pf-mini-cell"><div class="pf-mini-num" id="pmPlace">—</div><div class="pf-mini-lbl">Место</div></div>' +
       '</div>' +
-      // 🎮 Меню
-      '<div class="pf-menu">' + menuTiles + '</div>' +
+      // 🎯 Задания
+      questRow +
+      // 🎮 Игровой блок
+      gameBlock +
       '<div class="pf-section" id="pfAccuracy">' +
         '<div class="pf-section-title">Точность прогнозов</div>' +
         '<div id="pfAccuracyBody">' + skelPredRows(2) + '</div>' +
