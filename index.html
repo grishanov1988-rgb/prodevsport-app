@@ -3196,13 +3196,41 @@ body.light .battle-timeline { background: rgba(29,26,18,.04); }
 .rating-me-bar .pts { color: var(--accent); font-weight: var(--fw-black); font-size: 16px; }
 
 /* --- 🔥 Стрик входа и достижения --- */
-.pf-streak{display:flex;align-items:center;gap:10px;margin:10px 0;padding:12px 14px;border-radius:14px;background:linear-gradient(120deg,rgba(47,208,122,.14),rgba(10,14,11,.4));border:1px solid rgba(47,208,122,.3)}
-.pf-streak-flame{font-size:22px}
-.pf-streak-txt{flex:1;font-size:13px}
+.pf-streak{display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 12px;border-radius:12px;background:linear-gradient(120deg,rgba(47,208,122,.12),rgba(10,14,11,.35));border:1px solid rgba(47,208,122,.26)}
+.pf-streak-flame{font-size:17px}
+.pf-streak-txt{flex:1;font-size:12.5px}
 .pf-streak-txt b{color:var(--accent)}
-.pf-streak-hint{font-size:11px;color:var(--hint);font-weight:600}
+.pf-streak-hint{font-size:10.5px;color:var(--hint);font-weight:600}
 .ach-head{font-size:13px;font-weight:700;color:var(--hint);margin:14px 0 8px}
 .ach-head b{color:var(--accent)}
+
+/* --- 🪪 Профиль: премиум-компакт --- */
+.pf-name-row{display:flex;align-items:center;gap:8px;min-width:0}
+.pf-place{font-size:10.5px;font-weight:800;color:var(--accent);background:rgba(47,208,122,.12);border:1px solid rgba(47,208,122,.32);padding:2px 8px;border-radius:20px;white-space:nowrap}
+.pf-lvl{margin-top:8px}
+.pf-lvl-row{display:flex;align-items:center;gap:7px;font-size:11px;min-width:0}
+.pf-lvl-badge{font-weight:800;color:var(--on-accent);background:linear-gradient(120deg,var(--accent-lo,#17a35c),var(--accent,#2fd07a));padding:2px 7px;border-radius:6px;font-size:9.5px;letter-spacing:.04em}
+.pf-lvl-title{color:var(--hint);font-weight:700;font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-lvl-xp{margin-left:auto;color:var(--hint);font-size:9.5px;white-space:nowrap}
+.pf-lvl-track{height:4px;border-radius:4px;background:rgba(255,255,255,.06);margin-top:5px;overflow:hidden}
+.pf-lvl-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent-lo,#17a35c),var(--accent-hi,#8ff2bd));box-shadow:0 0 8px rgba(47,208,122,.5);transition:width .6s ease}
+.pf-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 2px}
+.pf-mini-cell{background:linear-gradient(160deg,rgba(47,208,122,.08),rgba(10,14,11,.35));border:1px solid rgba(47,208,122,.16);border-radius:12px;padding:9px 2px 8px;text-align:center}
+.pf-mini-num{font-size:15px;font-weight:800;color:var(--accent-hi,#8ff2bd);line-height:1.1;overflow:hidden;text-overflow:ellipsis}
+.pf-mini-lbl{font-size:8.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--hint);margin-top:3px}
+.pf-menu{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 2px}
+.pf-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:11px 2px 9px;border-radius:13px;background:rgba(22,28,23,.6);border:1px solid rgba(47,208,122,.14);color:var(--text);font-size:10px;font-weight:600;cursor:pointer;font-family:inherit;transition:transform .15s,border-color .15s,box-shadow .15s}
+.pf-tile:active{transform:scale(.93);border-color:rgba(47,208,122,.55);box-shadow:0 0 14px rgba(47,208,122,.2)}
+.pf-tile-ico{font-size:21px;line-height:1;filter:drop-shadow(0 2px 6px rgba(47,208,122,.25))}
+/* Компактная точность */
+#pfAccuracy .ls-bar{padding:5px 0}
+#pfAccuracy .ls-bar-track{height:4px}
+/* Достижения — горизонтальная лента */
+.ach-count{color:var(--accent)}
+.ach-strip{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.ach-strip::-webkit-scrollbar{display:none}
+.ach-strip .ach-badge{flex:0 0 auto;white-space:nowrap}
+.ach-strip .pf-empty{flex:1}
 
 /* --- 🏆 Итоги тура --- */
 .tour-summary{margin:10px 0 14px;padding:14px 16px;border-radius:16px;background:linear-gradient(160deg,var(--accent2),rgba(10,14,11,.6));border:1px solid rgba(47,208,122,.35);box-shadow:0 4px 18px rgba(0,0,0,.25)}
@@ -7167,72 +7195,74 @@ function renderProfile(app) {
   var safeUsername = (TG_USER && TG_USER.username) ? '@' + TG_USER.username : '';
   var isLight = document.body.classList.contains('light');
 
-  var achHtml =
-    '<div class="ach-head">🏆 Достижения <b>' + ach.length + '</b>' + (totalAch ? ' / ' + totalAch : '') + '</div>' +
-    (ach.length
-      ? '<div class="ach-list">' + ach.map(function(a){
-          return '<div class="ach-badge">' + escapeHtml(a.name) + '</div>';
-        }).join('') + '</div>'
-      : '<div class="pf-empty">Пока нет достижений</div>');
-
-  // 🔥 Стрик ежедневного входа
+  // 🔥 Стрик ежедневного входа — тонкая полоса
   var loginStreak = (p.loginStreak && p.loginStreak.count) || 0;
   var streakHtml = loginStreak > 0
     ? '<div class="pf-streak">' +
         '<span class="pf-streak-flame">🔥</span>' +
-        '<span class="pf-streak-txt"><b>' + loginStreak + '</b> ' + plural_(loginStreak, 'день', 'дня', 'дней') + ' входа подряд</span>' +
+        '<span class="pf-streak-txt"><b>' + loginStreak + '</b> ' + plural_(loginStreak, 'день', 'дня', 'дней') + ' подряд</span>' +
         '<span class="pf-streak-hint">+' + (10 + Math.min(loginStreak + 1, 7) * 5) + ' XP завтра</span>' +
       '</div>'
     : '';
 
+  // 🏆 Достижения — горизонтальная лента
+  var achHtml =
+    '<div class="ach-strip">' +
+      (ach.length
+        ? ach.map(function (a) { return '<div class="ach-badge">' + escapeHtml(a.name) + '</div>'; }).join('')
+        : '<div class="pf-empty">Пока нет достижений</div>') +
+    '</div>';
+
+  // 🎮 Меню — 4 плитки в ряд
+  var menuTiles =
+    '<button class="pf-tile" onclick="openCollection()"><span class="pf-tile-ico">📚</span><span>Коллекция</span></button>' +
+    '<button class="pf-tile" onclick="openTeamBuilder()"><span class="pf-tile-ico">⚽</span><span>Команда</span></button>' +
+    '<button class="pf-tile" onclick="openTeamBattle()"><span class="pf-tile-ico">⚔️</span><span>Битва</span></button>' +
+    '<button class="pf-tile" onclick="openQuestsModal()"><span class="pf-tile-ico">🎯</span><span>Задания</span></button>' +
+    '<button class="pf-tile" onclick="openNotifyModal()"><span class="pf-tile-ico">🔔</span><span>Уведомл.</span></button>' +
+    '<button class="pf-tile" onclick="scrollToStats()"><span class="pf-tile-ico">📊</span><span>Статистика</span></button>' +
+    '<button class="pf-tile" onclick="goTab(\'shop\')"><span class="pf-tile-ico">🎡</span><span>Фортуна</span></button>';
+
   app.innerHTML =
-    '<div class="header"><div class="hdr-txt"><h1>Мой профиль</h1></div>' + bellHtml_() + '</div>' +
+    '<div class="header"><div class="hdr-txt"><h1>Профиль</h1></div>' + bellHtml_() + '</div>' +
     '<div class="content">' +
+      // 🪪 Герой: аватар, имя, место, уровень
       '<div class="pf-hero">' +
         '<div class="pf-avatar">' +
           escapeHtml((safeUserName[0] || '?').toUpperCase()) +
         '</div>' +
         '<div class="pf-hero-info">' +
-          '<div class="pf-name">' + escapeHtml(safeUserName) + '</div>' +
+          '<div class="pf-name-row">' +
+            '<span class="pf-name">' + escapeHtml(safeUserName) + '</span>' +
+            '<span class="pf-place" id="pfPlace">#—</span>' +
+          '</div>' +
           '<div class="pf-sub">' +
             (safeUsername ? escapeHtml(safeUsername) + ' · ' : '') +
-            'Загрузка...' +
+            '<span id="pfPlaceSub">Загрузка...</span>' +
+          '</div>' +
+          '<div class="pf-lvl">' +
+            '<div class="pf-lvl-row">' +
+              '<span class="pf-lvl-badge" id="pfLvlBadge">LVL —</span>' +
+              '<span class="pf-lvl-title" id="pfLvlTitle"></span>' +
+              '<span class="pf-lvl-xp" id="pfLvlXp"></span>' +
+            '</div>' +
+            '<div class="pf-lvl-track"><div class="pf-lvl-fill" id="pfLvlFill" style="width:0%"></div></div>' +
           '</div>' +
         '</div>' +
         '<button class="theme-icon-btn" id="themeToggleBtn" onclick="toggleTheme()">' +
           (isLight ? '☀️' : '🌙') +
         '</button>' +
       '</div>' +
-      '<div id="pfXPCard"></div>' +
       streakHtml +
-      '<div class="pf-stats pf-stats-2" id="pfStats">' +
-          '<div class="pf-stat"><div class="pf-stat-num">—</div><div class="pf-stat-lbl">Очков</div></div>' +
-          '<div class="pf-stat"><div class="pf-stat-num">—</div><div class="pf-stat-lbl">Прогнозов</div></div>' +
+      // 📊 4 мини-ячейки
+      '<div class="pf-mini" id="pfMini">' +
+        '<div class="pf-mini-cell"><div class="pf-mini-num" id="pmPoints">—</div><div class="pf-mini-lbl">Очки</div></div>' +
+        '<div class="pf-mini-cell"><div class="pf-mini-num" id="pmPreds">—</div><div class="pf-mini-lbl">Прогнозы</div></div>' +
+        '<div class="pf-mini-cell"><div class="pf-mini-num" id="pmAcc">—</div><div class="pf-mini-lbl">Точность</div></div>' +
+        '<div class="pf-mini-cell"><div class="pf-mini-num" id="pmPlace">—</div><div class="pf-mini-lbl">Место</div></div>' +
       '</div>' +
-      '<div class="pf-game-block">' +
-        '<button class="pf-game-card" onclick="openCollection()">' +
-          '<span class="pf-game-ico">📚</span>' +
-          '<span class="pf-game-name">Коллекция</span>' +
-          '<span class="pf-game-sub">Карточки игроков</span>' +
-        '</button>' +
-        '<button class="pf-game-card" onclick="openTeamBuilder()">' +
-          '<span class="pf-game-ico">⚽</span>' +
-          '<span class="pf-game-name">Моя команда</span>' +
-          '<span class="pf-game-sub">Состав и рейтинг</span>' +
-        '</button>' +
-        '<button class="pf-game-card" onclick="openTeamBattle()">' +
-          '<span class="pf-game-ico">⚔️</span>' +
-          '<span class="pf-game-name">Битва</span>' +
-          '<span class="pf-game-sub">Сразить составы</span>' +
-        '</button>' +
-      '</div>' +
-      '<div class="pf-actions">' +
-        '<button class="pf-action" onclick="openQuestsModal()"><span class="pf-action-ico">🎯</span><span>Задания</span></button>' +
-        '<button class="pf-action" onclick="openNotifyModal()"><span class="pf-action-ico">🔔</span><span>Уведомл.</span></button>' +
-        '<button class="pf-action" onclick="scrollToStats()"><span class="pf-action-ico">📊</span><span>Статистика</span></button>' +
-        '<button class="pf-action" onclick="goTab(\'shop\')"><span class="pf-action-ico">🎡</span><span>Фортуна</span></button>' +
-        
-      '</div>' +
+      // 🎮 Меню
+      '<div class="pf-menu">' + menuTiles + '</div>' +
       '<div class="pf-section" id="pfAccuracy">' +
         '<div class="pf-section-title">Точность прогнозов</div>' +
         '<div id="pfAccuracyBody">' + skelPredRows(2) + '</div>' +
@@ -7244,12 +7274,8 @@ function renderProfile(app) {
         '</div>' +
       '</div>' +
       '<div class="pf-section">' +
-        '<div class="pf-section-title">Достижения</div>' +
+        '<div class="pf-section-title">🏆 Достижения <b class="ach-count">' + ach.length + (totalAch ? ' / ' + totalAch : '') + '</b></div>' +
         achHtml +
-      '</div>' +
-      '<div class="pf-section">' +
-        '<div class="pf-section-title">История XP</div>' +
-        '<div id="pfXPHistory"><div class="pf-empty">Загрузка...</div></div>' +
       '</div>' +
     '</div>';
 
@@ -7274,23 +7300,33 @@ function renderProfile(app) {
 }
 
 function renderProfileDashboard(res) {
-  var xpBox = document.getElementById('pfXPCard');
-  if (xpBox && res.xp) {
-    xpBox.innerHTML = renderXPCard_(res.xp, true); // компактная версия
-  }
-  loadXPHistory_();
-  var sub = document.querySelector('.pf-sub');
-  if (sub) {
-    var safeUsername = (TG_USER && TG_USER.username) ? '@' + TG_USER.username + ' · ' : '';
-    sub.textContent = safeUsername + 'Место ' + (res.place || '-') + ' из ' + (res.totalPlayers || 0);
-  }
+  // 🪪 Герой: место в рейтинге + уровень
+  var placeEl = document.getElementById('pfPlace');
+  if (placeEl) placeEl.textContent = '#' + (res.place || '—');
+  var placeSub = document.getElementById('pfPlaceSub');
+  if (placeSub) placeSub.textContent = 'Место ' + (res.place || '—') + ' из ' + (res.totalPlayers || 0);
 
-  var stats = document.getElementById('pfStats');
-  if (stats) {
-    stats.innerHTML =
-    '<div class="pf-stat"><div class="pf-stat-num">' + (res.points || 0) + '</div><div class="pf-stat-lbl">Очков</div></div>' +
-    '<div class="pf-stat"><div class="pf-stat-num">' + (res.totalPredictions || 0) + '</div><div class="pf-stat-lbl">Прогнозов</div></div>';
+  var xp = res.xp || {};
+  var lvlBadge = document.getElementById('pfLvlBadge');
+  if (lvlBadge) lvlBadge.textContent = 'LVL ' + (xp.level != null ? xp.level : '—');
+  var lvlTitle = document.getElementById('pfLvlTitle');
+  if (lvlTitle) lvlTitle.textContent = (xp.levelIcon ? xp.levelIcon + ' ' : '') + (xp.levelTitle || '');
+  var lvlXp = document.getElementById('pfLvlXp');
+  if (lvlXp) {
+    lvlXp.textContent = (xp.xpToNext != null)
+      ? xp.xpInLevel.toLocaleString('ru-RU') + ' / ' + xp.xpLevelSpan.toLocaleString('ru-RU') + ' XP'
+      : (xp.totalXP || 0).toLocaleString('ru-RU') + ' XP всего';
   }
+  var lvlFill = document.getElementById('pfLvlFill');
+  if (lvlFill) lvlFill.style.width = (xp.pct || 0) + '%';
+
+  // 📊 Мини-ячейки
+  var t = res.total || {};
+  var setTxt = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+  setTxt('pmPoints', (res.points || 0).toLocaleString('ru-RU'));
+  setTxt('pmPreds', res.totalPredictions || 0);
+  setTxt('pmAcc', t.resolved ? (t.pctOutcome || 0) + '%' : '—');
+  setTxt('pmPlace', res.place || '—');
 
   var accBody = document.getElementById('pfAccuracyBody');
   if (accBody) {
@@ -7389,48 +7425,6 @@ var XP_REASON_LABELS = {
   sellCard: { icon: '💰', label: 'Продажа карточки' }
 };
 
-function loadXPHistory_() {
-  var box = document.getElementById('pfXPHistory');
-  if (!box) return;
-  callServer('miniApp_getXPHistory', CHAT_ID, USER_NAME)
-    .then(function (res) {
-      if (!box) return;
-      if (!res || !res.ok) {
-        box.innerHTML = '<div class="pf-empty">Не удалось загрузить</div>';
-        return;
-      }
-      renderXPHistory_(box, res.items || []);
-    })
-    .catch(function () {
-      if (box) box.innerHTML = '<div class="pf-empty">Не удалось загрузить</div>';
-    });
-}
-
-function renderXPHistory_(box, items) {
-  if (!items.length) {
-    box.innerHTML = '<div class="pf-empty">Пока нет начислений</div>';
-    return;
-  }
-  var html = '<div class="xh-list">';
-  items.slice(0, 12).forEach(function (it) {
-    var meta = XP_REASON_LABELS[it.reason] || { icon: '✨', label: it.reason };
-    var isSpend = it.xp < 0 || String(it.reason).indexOf('spend') === 0;
-    var label = isSpend ? 'Покупка в магазине' : meta.label;
-    var icon = isSpend ? '🛒' : meta.icon;
-    html +=
-      '<div class="xh-item">' +
-        '<span class="xh-ico">' + icon + '</span>' +
-        '<div class="xh-body">' + escapeHtml(label) +
-          (it.matchKey && !isSpend ? '<div class="xh-sub">' + escapeHtml(String(it.matchKey).replace(/^wheel_/, 'Колесо · ')) + '</div>' : '') +
-        '</div>' +
-        '<span class="xh-xp ' + (it.xp >= 0 ? 'plus' : 'minus') + '">' +
-          (it.xp >= 0 ? '+' : '') + it.xp + ' XP' +
-        '</span>' +
-      '</div>';
-  });
-  html += '</div>';
-  box.innerHTML = html;
-}
 
 function lsBar_(label, pct, hit, total, mod) {
   var p = Math.max(0, Math.min(100, Number(pct) || 0));
