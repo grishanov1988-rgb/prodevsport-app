@@ -1526,8 +1526,8 @@ body.light .ach-badge { background: rgba(29,26,18,.04); }
 }
 .pf-game-card {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 4px; padding: 14px 6px 12px;
-  border-radius: 14px; border: 1px solid rgba(47,208,122,.35);
+  gap: 3px; padding: 9px 4px 8px;
+  border-radius: 12px; border: 1px solid rgba(47,208,122,.35);
   background: linear-gradient(165deg, rgba(47,208,122,.10), rgba(0,0,0,.22));
   color: var(--text); cursor: pointer; transition: .16s;
   position: relative; overflow: hidden;
@@ -1539,15 +1539,15 @@ body.light .ach-badge { background: rgba(29,26,18,.04); }
 }
 .pf-game-card:active { transform: scale(.96); border-color: rgba(47,208,122,.6); box-shadow: var(--gold-glow); }
 .pf-game-ico {
-  font-size: 30px; line-height: 1;
+  font-size: 21px; line-height: 1;
   filter: drop-shadow(0 3px 6px rgba(0,0,0,.4));
   animation: sbox-float 3.2s ease-in-out infinite;
   position: relative; z-index: 1;
 }
 .pf-game-card:nth-child(2) .pf-game-ico { animation-delay: .5s; }
 .pf-game-card:nth-child(3) .pf-game-ico { animation-delay: 1s; }
-.pf-game-name { font-size: 11.5px; font-weight: var(--fw-black); position: relative; z-index: 1; }
-.pf-game-sub { font-size: 8.5px; color: var(--hint); position: relative; z-index: 1; }
+.pf-game-name { font-size: 10.5px; font-weight: var(--fw-black); position: relative; z-index: 1; }
+.pf-game-sub { font-size: 8px; color: var(--hint); position: relative; z-index: 1; }
 
 .pf-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 15px; }
 .pf-action {
@@ -3226,7 +3226,7 @@ body.light .battle-timeline { background: rgba(29,26,18,.04); }
 #pfAccuracy .ls-bar{padding:5px 0}
 #pfAccuracy .ls-bar-track{height:4px}
 /* 🎯 Строка «Задания» */
-.pf-quest-row{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 2px;padding:12px 14px;border-radius:13px;background:linear-gradient(120deg,rgba(47,208,122,.13),rgba(10,14,11,.35));border:1px solid rgba(47,208,122,.3);color:var(--text);font-family:inherit;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;text-align:left}
+.pf-quest-row{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0 0;padding:10px 14px;border-radius:13px;background:linear-gradient(120deg,rgba(47,208,122,.13),rgba(10,14,11,.35));border:1px solid rgba(47,208,122,.3);color:var(--text);font-family:inherit;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;text-align:left}
 .pf-quest-row:active{transform:scale(.97);border-color:rgba(47,208,122,.6);box-shadow:0 0 14px rgba(47,208,122,.22)}
 .pf-quest-ico{font-size:20px}
 .pf-quest-txt{font-weight:800;font-size:13px}
@@ -7226,6 +7226,12 @@ function renderProfile(app) {
       '<span class="pf-quest-ico">🎯</span>' +
       '<span class="pf-quest-txt">Задания</span>' +
       '<span class="pf-quest-sub">Ежедневные и недельные · XP</span>' +
+      '<span class="pf-quest-chev">›</span>' +
+    '</button>' +
+    '<button class="pf-quest-row" onclick="openNotifyModal()">' +
+      '<span class="pf-quest-ico">🔔</span>' +
+      '<span class="pf-quest-txt">Уведомления</span>' +
+      '<span class="pf-quest-sub">Выбор лиг и напоминаний</span>' +
       '<span class="pf-quest-chev">›</span>' +
     '</button>';
 
