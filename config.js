@@ -25,8 +25,8 @@ window.BOT_USERNAME = window.BOT_USERNAME || BOT_USERNAME;
 //     раза в 3 минуты и не более 4 раз за сессию.
 //  Оставьте 'XXXX' — реклама просто не будет показываться.
 // ============================================================
-const ADSGRAM_BLOCK_REWARDED = "XXXX";      // ← Rewarded Block ID
-const ADSGRAM_BLOCK_INTERSTITIAL = "XXXX";  // ← Interstitial Block ID
+const ADSGRAM_BLOCK_REWARDED = "63782";      // ← Rewarded Block ID
+const ADSGRAM_BLOCK_INTERSTITIAL = "63783";  // ← Interstitial Block ID
 
 window.ADSGRAM_BLOCK_REWARDED = window.ADSGRAM_BLOCK_REWARDED || ADSGRAM_BLOCK_REWARDED;
 window.ADSGRAM_BLOCK_INTERSTITIAL = window.ADSGRAM_BLOCK_INTERSTITIAL || ADSGRAM_BLOCK_INTERSTITIAL;
