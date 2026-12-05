@@ -3806,9 +3806,10 @@ function adsgramRewarded_() { return adsgramCtrl_(window.ADSGRAM_BLOCK_REWARDED)
 
 /* 📺 Межстраничная реклама: не чаще раза в 3 минуты,
    максимум 4 показа за сессию, не раньше 3-й смены вкладки */
-var AD_INTER = { last: 0, count: 0, switches: 0, MAX: 4, MIN_INTERVAL: 180000 };
+var AD_INTER = { last: 0, count: 0, switches: 0, broken: false, MAX: 4, MIN_INTERVAL: 180000 };
 function maybeShowInterstitial_() {
   AD_INTER.switches++;
+  if (AD_INTER.broken) return;
   if (!window.ADSGRAM_BLOCK_INTERSTITIAL || window.ADSGRAM_BLOCK_INTERSTITIAL === 'XXXX') return;
   if (AD_INTER.switches < 3) return;
   if (AD_INTER.count >= AD_INTER.MAX) return;
@@ -3818,7 +3819,12 @@ function maybeShowInterstitial_() {
   if (!ctrl || typeof ctrl.show !== 'function') return;
   AD_INTER.last = now;
   AD_INTER.count++;
-  try { ctrl.show().catch(function () {}); } catch (e) { /* ignore */ }
+  try {
+    ctrl.show().catch(function () {
+      // Блок неактивен/на модерации — больше не дёргаем за сессию
+      AD_INTER.broken = true;
+    });
+  } catch (e) { AD_INTER.broken = true; }
 }
 
 function renderShop(app) {
