@@ -980,6 +980,9 @@ body.light .pred-verdict { background: rgba(29,26,18,.04); }
   50% { box-shadow: 0 0 70px rgba(47,208,122,.42), 0 0 0 1px rgba(47,208,122,.4); }
 }
 .pf-quest-img { width: 22px; height: 22px; object-fit: contain; }
+.pf-game-ico img { width: 26px; height: 26px; object-fit: contain; }
+.pf-title-img { width: 19px; height: 19px; object-fit: contain; vertical-align: -4px; margin-right: 2px; }
+.qm-img { width: 20px; height: 20px; object-fit: contain; }
 .soon-badge {
   font-style: normal; font-size: 9px; font-weight: 800;
   text-transform: uppercase; letter-spacing: .6px;
@@ -5464,7 +5467,7 @@ function renderTourRatingList() {
 
     var sub = r.count + ' прогноз.';
     if (r.resolved > 0) {
-      sub += ' · ✅ ' + r.exactCount + ' 🎯 ' + r.diffCount + ' ⚖️ ' + r.outcomeCount;
+      sub += ' · <img class="ts-exact-img" src="img/ic-exact.png" alt=""> ' + r.exactCount + ' 🎯 ' + r.diffCount + ' ⚖️ ' + r.outcomeCount;
     }
 
     html +=
@@ -7200,7 +7203,7 @@ function openQuestsModal() {
   var body = document.getElementById('questsModalBody');
   body.innerHTML =
     '<div class="modal-head">' +
-      '<h3><span style="display:inline-flex;vertical-align:-3px;margin-right:6px">' + icon_('tactics') + '</span>Задания</h3>' +
+      '<h3><span style="display:inline-flex;vertical-align:-4px;margin-right:6px"><img class="qm-img" src="img/ic-board.png" alt=""></span>Задания</h3>' +
       '<button class="modal-close" onclick="closeQuestsModal()">×</button>' +
     '</div>' +
     '<div id="questsModalContent">' +
@@ -7459,7 +7462,7 @@ function renderProfile(app) {
   // 🎯 Задания — акцентная строка (уведомления — колокольчик в шапке)
   var questRow =
     '<button class="pf-quest-row" onclick="openQuestsModal()">' +
-      '<span class="pf-quest-ico">' + icon_('tactics') + '</span>' +
+      '<span class="pf-quest-ico"><img class="pf-quest-img" src="img/ic-board.png" alt="Задания"></span>' +
       '<span class="pf-quest-txt">Задания</span>' +
       '<span class="pf-quest-sub">Ежедневные и недельные · XP</span>' +
       '<span class="pf-quest-chev">›</span>' +
@@ -7482,12 +7485,12 @@ function renderProfile(app) {
   var gameBlock =
     '<div class="pf-game-block">' +
       '<button class="pf-game-card" onclick="openCollection()">' +
-        '<span class="pf-game-ico">' + icon_('cards') + '</span>' +
+        '<span class="pf-game-ico"><img src="img/ic-fans.png" alt="Коллекция"></span>' +
         '<span class="pf-game-name">Коллекция</span>' +
         '<span class="pf-game-sub">Карточки игроков</span>' +
       '</button>' +
       '<button class="pf-game-card" onclick="openTeamBuilder()">' +
-        '<span class="pf-game-ico">' + icon_('shirt') + '</span>' +
+        '<span class="pf-game-ico"><img src="img/ic-player9.png" alt="Моя команда"></span>' +
         '<span class="pf-game-name">Моя команда</span>' +
         '<span class="pf-game-sub">Состав и рейтинг</span>' +
       '</button>' +
@@ -7553,7 +7556,7 @@ function renderProfile(app) {
         '</div>' +
       '</div>' +
       '<div class="pf-section">' +
-        '<div class="pf-section-title">🏆 Достижения <b class="ach-count">' + ach.length + (totalAch ? ' / ' + totalAch : '') + '</b></div>' +
+        '<div class="pf-section-title"><img class="pf-title-img" src="img/ic-wingball.png" alt="">Достижения <b class="ach-count">' + ach.length + (totalAch ? ' / ' + totalAch : '') + '</b></div>' +
         achHtml +
       '</div>' +
     '</div>';
@@ -7698,7 +7701,7 @@ function scrollToStats() {
 /* 📜 История начислений XP */
 var XP_REASON_LABELS = {
   prediction: { icon: '🔮', label: 'Прогноз' },
-  exactScore: { icon: '🎯', label: 'Точный счёт' },
+  exactScore: { icon: '<img class="ts-exact-img" src="img/ic-exact.png" alt="">', label: 'Точный счёт' },
   taskClaim: { icon: '📋', label: 'Задание' },
   wheelPrize: { icon: '🎡', label: 'Колесо фортуны' },
   sellCard: { icon: '💰', label: 'Продажа карточки' }
