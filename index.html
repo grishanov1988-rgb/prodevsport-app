@@ -980,7 +980,7 @@ body.light .pred-verdict { background: rgba(29,26,18,.04); }
   50% { box-shadow: 0 0 70px rgba(47,208,122,.42), 0 0 0 1px rgba(47,208,122,.4); }
 }
 .pf-quest-img { width: 22px; height: 22px; object-fit: contain; }
-.pf-game-ico img { width: 26px; height: 26px; object-fit: contain; }
+.pf-game-ico img { width: 20px; height: 20px; object-fit: contain; }
 .pf-title-img { width: 19px; height: 19px; object-fit: contain; vertical-align: -4px; margin-right: 2px; }
 .qm-img { width: 20px; height: 20px; object-fit: contain; }
 .soon-badge {
@@ -1695,12 +1695,12 @@ body.light .ach-badge { background: rgba(29,26,18,.04); }
 }
 /* Игровой блок: Коллекция / Моя команда / Битва */
 .pf-game-block {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-  margin-bottom: 12px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
+  margin: 2px 0 10px;
 }
 .pf-game-card {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 3px; padding: 9px 4px 8px;
+  gap: 2px; padding: 6px 4px 6px;
   border-radius: 12px; border: 1px solid rgba(47,208,122,.35);
   background: linear-gradient(165deg, rgba(47,208,122,.10), rgba(0,0,0,.22));
   color: var(--text); cursor: pointer; transition: .16s;
@@ -1713,15 +1713,12 @@ body.light .ach-badge { background: rgba(29,26,18,.04); }
 }
 .pf-game-card:active { transform: scale(.96); border-color: rgba(47,208,122,.6); box-shadow: var(--gold-glow); }
 .pf-game-ico {
-  font-size: 21px; line-height: 1;
+  font-size: 18px; line-height: 1;
   filter: drop-shadow(0 3px 6px rgba(0,0,0,.4));
-  animation: sbox-float 3.2s ease-in-out infinite;
   position: relative; z-index: 1;
 }
-.pf-game-card:nth-child(2) .pf-game-ico { animation-delay: .5s; }
-.pf-game-card:nth-child(3) .pf-game-ico { animation-delay: 1s; }
-.pf-game-name { font-size: 10.5px; font-weight: var(--fw-black); position: relative; z-index: 1; }
-.pf-game-sub { font-size: 8px; color: var(--hint); position: relative; z-index: 1; }
+.pf-game-name { font-size: 10px; font-weight: var(--fw-black); position: relative; z-index: 1; }
+.pf-game-sub { font-size: 7.5px; color: var(--hint); position: relative; z-index: 1; }
 
 .pf-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 15px; }
 .pf-action {
