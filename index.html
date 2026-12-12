@@ -215,6 +215,25 @@ body.light ::-webkit-scrollbar-thumb { background: rgba(30,158,88,.30); }
   .hdr-ligi { animation: none; box-shadow: 0 0 10px 1px rgba(139,92,246,.35); }
 }
 
+/* --- «С друзьями» неактивно — скоро --- */
+.hdr-ligi-soon {
+  background: rgba(47,208,122,.07);
+  border: 1px solid rgba(47,208,122,.22);
+  color: #71857a;
+  cursor: default;
+  animation: none;
+}
+.hdr-ligi-soon:active { transform: none; }
+.hdr-ligi-soon svg { opacity: .6; }
+.hdr-ligi-badge {
+  font-style: normal; font-size: 9px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: .6px;
+  color: var(--accent);
+  background: rgba(47,208,122,.12);
+  border: 1px solid rgba(47,208,122,.32);
+  padding: 2px 7px; border-radius: 9px;
+}
+
 /* --- Лиги: компактный UI --- */
 .priv-actions { gap: 7px; margin-bottom: 12px; }
 .priv-btn-create, .priv-btn-join { padding: 8px 8px; font-size: 12.5px; border-radius: 12px; line-height: 1.25; }
@@ -940,6 +959,63 @@ body.light .pred-verdict { background: rgba(29,26,18,.04); }
 }
 .subm-btn:active { transform: scale(.97); }
 .subm-note { margin-top: 14px; font-size: 11.5px; color: var(--hint); opacity: .85; }
+
+/* ============================================================================
+   ОНБОРДИНГ — приветственные слайды при первом входе
+   ============================================================================ */
+.ob {
+  position: fixed; inset: 0; z-index: 300;
+  display: flex; flex-direction: column;
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(47,208,122,.16), transparent 60%),
+    linear-gradient(180deg, #0c1310 0%, #080d0a 100%);
+  opacity: 1; transition: opacity .3s;
+}
+.ob.hide { opacity: 0; pointer-events: none; }
+.ob-skip {
+  position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 16px;
+  background: rgba(47,208,122,.1); color: var(--hint);
+  border: 1px solid rgba(47,208,122,.2); border-radius: 12px;
+  padding: 8px 14px; font-size: 13px; font-weight: var(--fw-bold);
+  cursor: pointer; z-index: 2;
+}
+.ob-body {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; padding: 24px 30px;
+}
+.ob-ico {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 110px; height: 110px; margin-bottom: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(47,208,122,.3), rgba(47,208,122,.07));
+  border: 1px solid rgba(47,208,122,.35);
+  color: var(--accent);
+  box-shadow: 0 0 50px rgba(47,208,122,.22);
+}
+.ob-ico .icn { width: 52px; height: 52px; }
+.ob-body h2 {
+  margin: 0 0 12px; font-size: 26px; font-weight: var(--fw-black);
+  color: var(--text); font-family: var(--font-display);
+}
+.ob-body p { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--hint); max-width: 300px; }
+.ob-foot { padding: 0 22px calc(26px + env(safe-area-inset-bottom)); }
+.ob-dots { display: flex; justify-content: center; gap: 7px; margin-bottom: 18px; }
+.ob-dots i {
+  width: 7px; height: 7px; border-radius: 4px;
+  background: rgba(47,208,122,.25);
+  transition: width .25s, background .25s;
+}
+.ob-dots i.on { width: 22px; background: var(--accent); box-shadow: 0 0 8px rgba(47,208,122,.5); }
+.ob-btn {
+  display: block; width: 100%; padding: 16px;
+  background: var(--gold-grad); color: var(--on-accent);
+  border: none; border-radius: 16px;
+  font-size: 16px; font-weight: var(--fw-black); font-family: var(--font-display);
+  cursor: pointer; box-shadow: var(--gold-glow);
+  transition: transform .15s;
+}
+.ob-btn:active { transform: scale(.97); }
 
 /* ============================================================================
    НИЖНЯЯ НАВИГАЦИЯ — плавающая зелёная «пилюля» (премиум-стиль приложения)
@@ -7819,6 +7895,64 @@ function subAutoCheck_() {
     .then(function () { SUB_CHECKING = false; });
 }
 
+/* ------------------------------------------------------------
+   ОНБОРДИНГ — показывается один раз при первом входе
+   ------------------------------------------------------------ */
+var OB_SLIDES = [
+  { icon: 'ball',    title: 'Добро пожаловать в «Третий Тайм»', text: 'Делай прогнозы на матчи любимых лиг — угадывай исходы и точные счета.' },
+  { icon: 'trophy',  title: 'Соревнуйся и побеждай',              text: 'Зарабатывай очки за точные прогнозы и поднимайся на вершину рейтинга.' },
+  { icon: 'bolt',    title: 'Прокачивай уровень',                 text: 'Выполняй задания, получай XP, открывай награды и коллекционные карточки.' }
+];
+var OB_INDEX = 0;
+
+function maybeShowOnboarding_() {
+  try { if (localStorage.getItem('tt_onboarded_v1')) return; } catch (e) { return; }
+  OB_INDEX = 0;
+  var ob = document.createElement('div');
+  ob.className = 'ob';
+  ob.id = 'obOverlay';
+  ob.innerHTML =
+    '<button class="ob-skip" id="obSkip">Пропустить</button>' +
+    '<div class="ob-body" id="obBody"></div>' +
+    '<div class="ob-foot">' +
+      '<div class="ob-dots" id="obDots"></div>' +
+      '<button class="ob-btn" id="obNext">Далее</button>' +
+    '</div>';
+  document.body.appendChild(ob);
+  document.body.style.overflow = 'hidden';
+  renderObSlide_();
+
+  document.getElementById('obSkip').addEventListener('click', finishOnboarding_);
+  document.getElementById('obNext').addEventListener('click', function () {
+    if (OB_INDEX < OB_SLIDES.length - 1) { OB_INDEX++; haptic('light'); renderObSlide_(); }
+    else finishOnboarding_();
+  });
+}
+
+function renderObSlide_() {
+  var s = OB_SLIDES[OB_INDEX];
+  var body = document.getElementById('obBody');
+  if (!body) return;
+  body.innerHTML =
+    '<span class="ob-ico"><span class="icn">' + icon_(s.icon) + '</span></span>' +
+    '<h2>' + s.title + '</h2><p>' + s.text + '</p>';
+  var dots = '';
+  for (var i = 0; i < OB_SLIDES.length; i++) dots += '<i class="' + (i === OB_INDEX ? 'on' : '') + '"></i>';
+  document.getElementById('obDots').innerHTML = dots;
+  document.getElementById('obNext').textContent = (OB_INDEX === OB_SLIDES.length - 1) ? 'Начать' : 'Далее';
+}
+
+function finishOnboarding_() {
+  try { localStorage.setItem('tt_onboarded_v1', '1'); } catch (e) {}
+  var ob = document.getElementById('obOverlay');
+  if (ob) {
+    ob.classList.add('hide');
+    setTimeout(function () { if (ob.parentNode) ob.parentNode.removeChild(ob); }, 320);
+  }
+  document.body.style.overflow = '';
+  haptic('medium');
+}
+
 function bootstrap() {
   if (!checkLaunch()) return;
   var app = $('#app');
@@ -7839,6 +7973,8 @@ function bootstrap() {
       
       STATE.bootstrap = data;
       render();
+      // Приветственные слайды при первом входе
+      maybeShowOnboarding_();
       // 🔥 Ежедневный бонус входа
       if (data.profile && data.profile.loginStreak && data.profile.loginStreak.awarded) {
         setTimeout(function () {
@@ -9173,9 +9309,11 @@ function bellHtml_() {
 }
 
 function ligiBtnHtml_() {
-  return '<button class="hdr-ligi" onclick="openPrivateLeaguesFromMatches(event)" aria-label="Играть с друзьями">' +
+  // «С друзьями» временно неактивно — частные лиги скоро
+  return '<button class="hdr-ligi hdr-ligi-soon" disabled aria-label="Играть с друзьями — скоро">' +
     icon_('fusers') +
-    '<span>С друзьями</span></button>';
+    '<span>С друзьями</span>' +
+    '<em class="hdr-ligi-badge">Скоро</em></button>';
 }
 
 function updateBellBadge_() {
