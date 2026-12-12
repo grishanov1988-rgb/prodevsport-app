@@ -960,6 +960,39 @@ body.light .pred-verdict { background: rgba(29,26,18,.04); }
 .subm-btn:active { transform: scale(.97); }
 .subm-note { margin-top: 14px; font-size: 11.5px; color: var(--hint); opacity: .85; }
 
+#initialLoader {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  min-height: 80vh; text-align: center; padding: 20px;
+}
+.splash-logo {
+  width: 128px; height: 128px; border-radius: 50%;
+  margin: 0 auto; display: block;
+  box-shadow: 0 0 60px rgba(47,208,122,.3), 0 0 0 1px rgba(47,208,122,.25);
+  animation: splashPulse 2.2s ease-in-out infinite;
+}
+.splash-name {
+  margin-top: 18px; font-size: 20px; font-weight: var(--fw-black);
+  font-family: var(--font-display); color: var(--text); letter-spacing: .5px;
+}
+@keyframes splashPulse {
+  0%, 100% { box-shadow: 0 0 40px rgba(47,208,122,.22), 0 0 0 1px rgba(47,208,122,.25); }
+  50% { box-shadow: 0 0 70px rgba(47,208,122,.42), 0 0 0 1px rgba(47,208,122,.4); }
+}
+.pf-quest-img { width: 22px; height: 22px; object-fit: contain; }
+.soon-badge {
+  font-style: normal; font-size: 9px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: .6px;
+  color: var(--accent);
+  background: rgba(47,208,122,.12);
+  border: 1px solid rgba(47,208,122,.32);
+  padding: 3px 8px; border-radius: 9px; flex-shrink: 0;
+}
+.pf-soon { cursor: default; }
+.pf-soon .pf-quest-ico, .pf-soon .pf-game-ico { opacity: .75; }
+.pf-soon .pf-quest-sub, .pf-soon .pf-game-sub { opacity: .6; }
+.pf-soon:active { transform: none; }
+
 /* ============================================================================
    ОНБОРДИНГ — приветственные слайды при первом входе
    ============================================================================ */
@@ -1016,6 +1049,29 @@ body.light .pred-verdict { background: rgba(29,26,18,.04); }
   transition: transform .15s;
 }
 .ob-btn:active { transform: scale(.97); }
+
+.ob-logo { margin-bottom: 22px; }
+.ob-logo img {
+  width: 132px; height: 132px; border-radius: 50%;
+  box-shadow: 0 0 50px rgba(47,208,122,.28), 0 0 0 1px rgba(47,208,122,.3);
+}
+.ob-pts { width: 100%; max-width: 320px; margin-top: 4px; }
+.ob-pts-row {
+  display: flex; align-items: center; gap: 13px;
+  padding: 12px 16px; margin-bottom: 10px;
+  background: rgba(47,208,122,.07);
+  border: 1px solid rgba(47,208,122,.22);
+  border-radius: 15px; text-align: left;
+}
+.ob-pts-row img, .ob-pts-row .icn { width: 34px; height: 28px; object-fit: contain; flex-shrink: 0; }
+.ob-pts-row .icn { width: 28px; height: 28px; color: var(--accent); }
+.ob-pts-txt { flex: 1; font-size: 13.5px; font-weight: var(--fw-bold); color: var(--text); }
+.ob-pts-val {
+  font-size: 15px; font-weight: var(--fw-black); color: var(--accent);
+  font-family: var(--font-display);
+}
+.mp-check-img { width: 32px; height: 22px; object-fit: contain; display: block; }
+.ts-exact-img { width: 24px; height: 16px; object-fit: contain; vertical-align: -3px; }
 
 /* ============================================================================
    НИЖНЯЯ НАВИГАЦИЯ — плавающая зелёная «пилюля» (премиум-стиль приложения)
@@ -3621,8 +3677,8 @@ body.light .xh-item { background: rgba(29,26,18,.03); }
 <body>
 <div id="app">
   <div class="loader" id="initialLoader">
-    <div class="spinner"></div>
-    <div>⚽ Третий Тайм</div>
+    <img src="img/logo.png" class="splash-logo" alt="Третий Тайм">
+    <div class="splash-name">Третий Тайм</div>
   </div>
 </div>
 
@@ -5381,7 +5437,7 @@ function renderTourRatingList() {
             '<span class="ts-name">Вы</span>' +
             '<span class="ts-pts">+' + meRow.points + ' очк.</span>' +
           '</div>' +
-          '<div class="ts-sub">✅ ' + meRow.exactCount + ' точных · 🎯 ' + meRow.diffCount + ' разниц · ⚖️ ' + meRow.outcomeCount + ' исходов</div>'
+          '<div class="ts-sub"><img class="ts-exact-img" src="img/ic-exact.png" alt=""> ' + meRow.exactCount + ' точных · 🎯 ' + meRow.diffCount + ' разниц · ⚖️ ' + meRow.outcomeCount + ' исходов</div>'
         : '<div class="ts-sub ts-sub-muted">Вы не участвовали в этом туре</div>') +
     '</div>';
   }
@@ -5647,7 +5703,9 @@ function loadLeagueMatchesList(leagueId) {
           ? '<div class="my-pick">' +
               '<span class="mp-outcome">' + escapeHtml(m.userPrediction.outcome) + '</span>' +
               '<span class="mp-score">' + escapeHtml(m.userPrediction.score) + '</span>' +
-              '<span class="mp-check">✓</span>' +
+              (isExactHit_(m.userPrediction.score, m.realScore)
+                ? '<img class="mp-check-img" src="img/ic-exact.png" alt="Точный счёт">'
+                : '<span class="mp-check">✓</span>') +
             '</div>'
           : '';
 
@@ -6567,7 +6625,9 @@ function renderMatchesList(leagueCode) {
           '<span class="mp-outcome">' + escapeHtml(m.userPrediction.outcome) + '</span>' +
           '<span class="mp-score">' + escapeHtml(m.userPrediction.score) + '</span>' +
           (m.userPrediction.isJoker ? '<span class="mp-joker" title="Прогноз с джокером">🃏</span>' : '') +
-          '<span class="mp-check">✓</span>' +
+          (isExactHit_(m.userPrediction.score, m.realScore)
+            ? '<img class="mp-check-img" src="img/ic-exact.png" alt="Точный счёт">'
+            : '<span class="mp-check">✓</span>') +
         '</div>'
       : '';
 
@@ -7410,11 +7470,12 @@ function renderProfile(app) {
       '<span class="pf-quest-sub">Выбор лиг и напоминаний</span>' +
       '<span class="pf-quest-chev">›</span>' +
     '</button>' +
-    '<button class="pf-quest-row" onclick="openDuelsModal()">' +
-      '<span class="pf-quest-ico">' + icon_('cflags') + '</span>' +
+    // Дуэли временно неактивны — скоро
+    '<button class="pf-quest-row pf-soon" disabled>' +
+      '<span class="pf-quest-ico"><img class="pf-quest-img" src="img/ic-goal.png" alt="Дуэли"></span>' +
       '<span class="pf-quest-txt">Дуэли</span>' +
       '<span class="pf-quest-sub">Ставки XP на тур · банк победителю</span>' +
-      '<span class="pf-quest-chev">›</span>' +
+      '<em class="soon-badge">Скоро</em>' +
     '</button>';
 
   // 🎮 Игровой блок — отдельная секция из 3 карточек
@@ -7430,10 +7491,12 @@ function renderProfile(app) {
         '<span class="pf-game-name">Моя команда</span>' +
         '<span class="pf-game-sub">Состав и рейтинг</span>' +
       '</button>' +
-      '<button class="pf-game-card" onclick="openTeamBattle()">' +
-        '<span class="pf-game-ico">' + icon_('cflags') + '</span>' +
+      // Битва временно неактивна — скоро
+      '<button class="pf-game-card pf-soon" disabled>' +
+        '<span class="pf-game-ico"><img class="pf-quest-img" src="img/ic-boots.png" alt="Битва"></span>' +
         '<span class="pf-game-name">Битва</span>' +
         '<span class="pf-game-sub">Сразить составы</span>' +
+        '<em class="soon-badge">Скоро</em>' +
       '</button>' +
     '</div>';
 
@@ -7899,9 +7962,10 @@ function subAutoCheck_() {
    ОНБОРДИНГ — показывается один раз при первом входе
    ------------------------------------------------------------ */
 var OB_SLIDES = [
-  { icon: 'ball',    title: 'Добро пожаловать в «Третий Тайм»', text: 'Делай прогнозы на матчи любимых лиг — угадывай исходы и точные счета.' },
+  { icon: 'ball',    title: 'Добро пожаловать в «Третий Тайм»', text: 'Делай прогнозы на матчи любимых лиг — угадывай исходы и точные счета.', logo: true },
   { icon: 'trophy',  title: 'Соревнуйся и побеждай',              text: 'Зарабатывай очки за точные прогнозы и поднимайся на вершину рейтинга.' },
-  { icon: 'bolt',    title: 'Прокачивай уровень',                 text: 'Выполняй задания, получай XP, открывай награды и коллекционные карточки.' }
+  { icon: 'bolt',    title: 'Прокачивай уровень',                 text: 'Выполняй задания, получай XP, открывай награды и коллекционные карточки.' },
+  { pts: true,      title: 'Сколько дают очков',               text: 'Чем точнее прогноз — тем больше очков в рейтинг:' }
 ];
 var OB_INDEX = 0;
 
@@ -7929,13 +7993,37 @@ function maybeShowOnboarding_() {
   });
 }
 
+/* Точный счёт: совпал ли прогноз с реальным */
+function isExactHit_(predScore, realScore) {
+  var norm = function (s) {
+    return String(s || '').replace(/[–—:]/g, '-').replace(/[^0-9-]/g, '').replace(/\s+/g, '').trim();
+  };
+  var p = norm(predScore), r = norm(realScore);
+  return !!p && !!r && p === r;
+}
+
 function renderObSlide_() {
   var s = OB_SLIDES[OB_INDEX];
   var body = document.getElementById('obBody');
   if (!body) return;
+  var top = s.logo
+    ? '<span class="ob-logo"><img src="img/logo.png" alt="Третий Тайм"></span>'
+    : '<span class="ob-ico"><span class="icn">' + icon_(s.icon) + '</span></span>';
+  var rows = '';
+  if (s.pts) {
+    rows =
+      '<div class="ob-pts">' +
+        '<div class="ob-pts-row"><img src="img/ic-exact.png" alt="Точный счёт">' +
+          '<span class="ob-pts-txt">Точный счёт</span><span class="ob-pts-val">+5</span></div>' +
+        '<div class="ob-pts-row"><span class="icn">' + icon_('chart') + '</span>' +
+          '<span class="ob-pts-txt">Разница мячей</span><span class="ob-pts-val">+3</span></div>' +
+        '<div class="ob-pts-row"><span class="icn">' + icon_('check') + '</span>' +
+          '<span class="ob-pts-txt">Угаданный исход</span><span class="ob-pts-val">+1</span></div>' +
+      '</div>';
+  }
   body.innerHTML =
-    '<span class="ob-ico"><span class="icn">' + icon_(s.icon) + '</span></span>' +
-    '<h2>' + s.title + '</h2><p>' + s.text + '</p>';
+    top +
+    '<h2>' + s.title + '</h2><p>' + s.text + '</p>' + rows;
   var dots = '';
   for (var i = 0; i < OB_SLIDES.length; i++) dots += '<i class="' + (i === OB_INDEX ? 'on' : '') + '"></i>';
   document.getElementById('obDots').innerHTML = dots;
