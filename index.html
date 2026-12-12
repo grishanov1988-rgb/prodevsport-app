@@ -910,51 +910,26 @@ body.light .pred-verdict { background: rgba(29,26,18,.04); }
 }
 
 /* ============================================================================
-   ЭКРАН «НУЖНА ПОДПИСКА НА КАНАЛ» — полный доступ к приложению
+   МОДАЛКА «ПОДПИШИТЕСЬ НА КАНАЛ» — блокирует только прогнозы,
+   подписка проверяется автоматически при возврате в приложение
    ============================================================================ */
-.subgate {
-  position: fixed; inset: 0; z-index: 100;
-  display: flex; align-items: center; justify-content: center;
-  background:
-    radial-gradient(120% 70% at 50% -10%, rgba(47,208,122,.14), transparent 60%),
-    linear-gradient(180deg, #0c1310 0%, #080d0a 100%);
-  padding: 24px;
-}
-.subgate-card {
-  width: 100%; max-width: 380px;
-  background: linear-gradient(180deg, #111a15, #0b120e);
-  border: 1px solid rgba(47,208,122,.25);
-  border-radius: 26px;
-  padding: 34px 24px 26px;
-  text-align: center;
-  box-shadow: 0 24px 60px rgba(0,0,0,.55), 0 0 40px rgba(47,208,122,.08), var(--inset-top);
-}
-.subgate-ico {
+.subm { text-align: center; padding: 30px 22px calc(20px + env(safe-area-inset-bottom)); }
+.subm-ico {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 72px; height: 72px; margin-bottom: 18px;
+  width: 68px; height: 68px; margin-bottom: 16px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, rgba(47,208,122,.28), rgba(47,208,122,.08));
   border: 1px solid rgba(47,208,122,.35);
   color: var(--accent);
   box-shadow: 0 0 30px rgba(47,208,122,.25);
 }
-.subgate-ico .icn { width: 34px; height: 34px; }
-.subgate-card h2 {
-  margin: 0 0 10px; font-size: 22px; font-weight: var(--fw-black);
+.subm-ico .icn { width: 32px; height: 32px; }
+.subm h3 {
+  margin: 0 0 10px; font-size: 20px; font-weight: var(--fw-black);
   color: var(--text); font-family: var(--font-display);
 }
-.subgate-card p { margin: 0 0 20px; font-size: 13.5px; line-height: 1.55; color: var(--hint); }
-.subgate-channel {
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  margin: 0 auto 22px; padding: 11px 18px;
-  width: fit-content;
-  background: rgba(47,208,122,.09);
-  border: 1px solid rgba(47,208,122,.3);
-  border-radius: 14px;
-  color: var(--accent); font-weight: var(--fw-bold); font-size: 15px;
-}
-.subgate-channel .icn { width: 20px; height: 20px; }
-.subgate-btn {
+.subm p { margin: 0 0 20px; font-size: 13.5px; line-height: 1.55; color: var(--hint); }
+.subm-btn {
   display: block; width: 100%; padding: 15px;
   background: var(--gold-grad); color: var(--on-accent);
   border: none; border-radius: 15px;
@@ -963,18 +938,8 @@ body.light .pred-verdict { background: rgba(29,26,18,.04); }
   box-shadow: var(--gold-glow);
   transition: transform .15s;
 }
-.subgate-btn:active { transform: scale(.97); }
-.subgate-check {
-  display: block; width: 100%; margin-top: 12px; padding: 13px;
-  background: transparent; color: var(--accent);
-  border: 1px solid rgba(47,208,122,.45); border-radius: 15px;
-  font-size: 14px; font-weight: var(--fw-bold);
-  cursor: pointer;
-  transition: background .15s;
-}
-.subgate-check:active { background: rgba(47,208,122,.12); }
-.subgate-check[disabled] { opacity: .55; cursor: default; }
-.subgate-note { margin-top: 16px; font-size: 11.5px; color: var(--hint); opacity: .8; }
+.subm-btn:active { transform: scale(.97); }
+.subm-note { margin-top: 14px; font-size: 11.5px; color: var(--hint); opacity: .85; }
 
 /* ============================================================================
    НИЖНЯЯ НАВИГАЦИЯ — плавающая зелёная «пилюля» (премиум-стиль приложения)
@@ -6102,12 +6067,12 @@ function saveLeaguePrediction(matchId, leagueId, outcome, score) {
       });
 
     } else {
-      if (isSubErr_(res)) { renderSubscriptionGate_(); return; }
+      if (isSubErr_(res)) { showSubscribeModal_(); return; }
       showToast(res.error || 'Ошибка', 'error');
     }
   })
   .catch(function(err) {
-    if (isSubErr_(err)) { renderSubscriptionGate_(); return; }
+    if (isSubErr_(err)) { showSubscribeModal_(); return; }
     showToast('Ошибка: ' + (err.message || err), 'error');
   });
 }
@@ -6689,7 +6654,7 @@ function savePrediction(matchName, leagueCode, outcome, score, useJoker) {
       }
       renderMatchesList(leagueCode);
     } else {
-      if (isSubErr_(res)) { renderSubscriptionGate_(); return; }
+      if (isSubErr_(res)) { showSubscribeModal_(); return; }
       if (res.alreadyExists) {
         showToast(res.error || 'Прогноз уже сделан', 'error');
         STATE.selectedMatch = null;
@@ -7782,61 +7747,76 @@ function closeUserStatsModal() {
 
 
 /* ------------------------------------------------------------
-   ПРОВЕРКА ПОДПИСКИ НА КАНАЛ — без неё приложение и прогнозы
-   недоступны (сервер возвращает error: 'subscription_required')
+   ПРОВЕРКА ПОДПИСКИ НА КАНАЛ — приложение можно смотреть без
+   подписки, но прогнозы доступны только подписчикам @tretaim.
+   Подписка перепроверяется АВТОМАТИЧЕСКИ при возврате в приложение.
    ------------------------------------------------------------ */
 var SUB_CHANNEL_URL = 'https://t.me/tretaim';
+var SUB_MODAL_OPEN = false;
+var SUB_CHECKING = false;
+var SUB_LAST_CHECK = 0;
 
 function isSubErr_(x) {
   return x && (x.error === 'subscription_required' || x.message === 'subscription_required');
 }
 
-function renderSubscriptionGate_() {
-  var app = document.getElementById('app');
-  var nav = document.getElementById('nav');
-  if (nav) nav.style.display = 'none';
-  if (!app) return;
+function showSubscribeModal_() {
+  if (SUB_MODAL_OPEN) return;
+  SUB_MODAL_OPEN = true;
+  var backdrop = document.getElementById('subModalBackdrop');
+  if (!backdrop) {
+    backdrop = document.createElement('div');
+    backdrop.id = 'subModalBackdrop';
+    backdrop.className = 'modal-backdrop';
+    backdrop.innerHTML = '<div class="modal subm" id="subModalBody"></div>';
+    backdrop.addEventListener('click', function (e) {
+      if (e.target === backdrop) closeSubscribeModal_();
+    });
+    document.body.appendChild(backdrop);
+  }
+  document.getElementById('subModalBody').innerHTML =
+    '<span class="subm-ico"><span class="icn">' + icon_('cflags') + '</span></span>' +
+    '<h3>Подпишитесь на канал</h3>' +
+    '<p>Чтобы оставлять прогнозы в «Третий Тайм», нужна подписка на наш Telegram-канал — там новости, результаты и розыгрыши.</p>' +
+    '<button class="subm-btn" id="submSubscribe">Подписаться на канал Третий Тайм</button>' +
+    '<div class="subm-note">После подписки просто вернитесь в приложение — мы проверим автоматически.</div>';
+  backdrop.classList.add('show');
 
-  app.innerHTML =
-    '<div class="subgate">' +
-      '<div class="subgate-card">' +
-        '<span class="subgate-ico"><span class="icn">' + icon_('cflags') + '</span></span>' +
-        '<h2>Доступ по подписке</h2>' +
-        '<p>Чтобы пользоваться приложением «Третий Тайм» и оставлять прогнозы, подпишитесь на наш Telegram-канал — там новости, результаты и розыгрыши.</p>' +
-        '<div class="subgate-channel"><span class="icn">' + icon_('bell') + '</span>@tretaim</div>' +
-        '<button class="subgate-btn" id="subgateSubscribe">Подписаться на канал</button>' +
-        '<button class="subgate-check" id="subgateCheck">Проверить подписку</button>' +
-        '<div class="subgate-note">После подписки нажмите «Проверить подписку» — приложение откроется автоматически.</div>' +
-      '</div>' +
-    '</div>';
-
-  document.getElementById('subgateSubscribe').addEventListener('click', function () {
-    var url = SUB_CHANNEL_URL;
-    if (tg && tg.openLink) tg.openLink(url);
-    else window.open(url, '_blank');
+  document.getElementById('submSubscribe').addEventListener('click', function () {
+    if (tg && tg.openLink) tg.openLink(SUB_CHANNEL_URL);
+    else window.open(SUB_CHANNEL_URL, '_blank');
+    setTimeout(subAutoCheck_, 1500);
   });
 
-  var checkBtn = document.getElementById('subgateCheck');
-  checkBtn.addEventListener('click', function () {
-    checkBtn.disabled = true;
-    checkBtn.textContent = 'Проверяем...';
-    callServer('miniApp_checkSubscription')
-      .then(function (res) {
-        if (res && res.ok && res.subscribed) {
-          checkBtn.textContent = 'Подписка найдена! Открываем...';
-          setTimeout(function () { location.reload(); }, 600);
-        } else {
-          checkBtn.disabled = false;
-          checkBtn.textContent = 'Проверить подписку';
-          showToast('Подписка не найдена. Подпишитесь и нажмите снова.', 'error');
-        }
-      })
-      .catch(function () {
-        checkBtn.disabled = false;
-        checkBtn.textContent = 'Проверить подписку';
-        showToast('Не удалось проверить. Попробуйте ещё раз.', 'error');
-      });
-  });
+  // Автопроверка при возврате в приложение
+  document.addEventListener('visibilitychange', subAutoCheck_);
+  window.addEventListener('focus', subAutoCheck_);
+}
+
+function closeSubscribeModal_() {
+  SUB_MODAL_OPEN = false;
+  var b = document.getElementById('subModalBackdrop');
+  if (b) b.classList.remove('show');
+  document.removeEventListener('visibilitychange', subAutoCheck_);
+  window.removeEventListener('focus', subAutoCheck_);
+}
+
+function subAutoCheck_() {
+  if (!SUB_MODAL_OPEN || SUB_CHECKING || document.hidden) return;
+  var now = Date.now();
+  if (now - SUB_LAST_CHECK < 8000) return;
+  SUB_CHECKING = true;
+  SUB_LAST_CHECK = now;
+  callServer('miniApp_checkSubscription')
+    .then(function (res) {
+      if (res && res.ok && res.subscribed) {
+        closeSubscribeModal_();
+        showToast('Подписка подтверждена! Можно оставлять прогнозы.', 'success');
+        haptic('light');
+      }
+    })
+    .catch(function () {})
+    .then(function () { SUB_CHECKING = false; });
 }
 
 function bootstrap() {
@@ -7877,7 +7857,6 @@ function bootstrap() {
         .catch(function () {});
     })
     .catch(function(err) {
-      if (isSubErr_(err)) { renderSubscriptionGate_(); return; }
       $('#initialLoader').innerHTML =
         '<div class="error-box"><div class="icon">X</div><h2>Ошибка загрузки</h2><p>' +
         escapeHtml(err.message || err) + '</p></div>';
@@ -9527,7 +9506,7 @@ function swipeSave_(outcome, done) {
       haptic('light');
     } else {
       // Ошибка (уже есть прогноз / матч закрыт) — убираем карточку и идём дальше
-      if (isSubErr_(res)) { renderSubscriptionGate_(); return; }
+      if (isSubErr_(res)) { showSubscribeModal_(); return; }
       if (res && res.alreadyExists) showToast(res.error || 'Уже есть прогноз', 'info');
       else showToast((res && res.error) || 'Ошибка сохранения', 'error');
       SWIPE.deck.shift();
