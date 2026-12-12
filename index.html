@@ -2976,136 +2976,85 @@ body.light .battle-timeline { background: rgba(29,26,18,.04); }
 }
 .next-match-chip .nmc-lbl { color: var(--hint); font-size: 10px; text-transform: uppercase; letter-spacing: .8px; }
 
-/* --- Подиум топ-3: ночной стадион с кубками (по референсу) --- */
+/* --- Подиум топ-3: строгий премиум-стиль --- */
 .podium {
-  display: flex; align-items: flex-end; gap: 10px;
-  margin: 0 12px; padding: 18px 14px 0;
-  border-radius: 18px; position: relative; overflow: hidden;
-  border: 1px solid rgba(255,255,255,.08);
+  display: flex; align-items: flex-end; gap: 8px;
+  margin: 0 12px; padding: 18px 12px 0;
+  border-radius: 14px; position: relative; overflow: hidden;
+  border: 1px solid rgba(255,255,255,.07);
   background:
-    /* лучи прожекторов */
-    linear-gradient(112deg, rgba(240,246,255,.10) 0 10%, transparent 30%),
-    linear-gradient(-112deg, rgba(240,246,255,.10) 0 10%, transparent 30%),
-    /* прожекторы */
-    radial-gradient(34% 26% at 16% -2%, rgba(255,255,255,.38), transparent 70%),
-    radial-gradient(34% 26% at 84% -2%, rgba(255,255,255,.38), transparent 70%),
-    /* сетка ворот */
-    repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 9px),
-    repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 9px),
-    /* рама ворот */
-    linear-gradient(90deg, transparent 0 27%, rgba(230,238,248,.17) 27% 27.8%, transparent 27.8% 72.2%, rgba(230,238,248,.17) 72.2% 73%, transparent 73%),
-    linear-gradient(180deg, transparent 0 26%, rgba(230,238,248,.17) 26% 27%, transparent 27%),
-    /* трибуны и газон */
-    radial-gradient(90% 55% at 50% 0%, rgba(255,255,255,.09), transparent 60%),
-    linear-gradient(180deg, #0c1420 0%, #101b28 34%, #173a20 66%, #1e5e2c 100%);
+    linear-gradient(180deg, rgba(255,255,255,.025), transparent 30%),
+    linear-gradient(180deg, #10141b 0%, #0a0d12 100%);
   box-shadow: var(--shadow-card);
 }
-/* разметка центрального круга на «газоне» */
-.podium::after {
-  content: ""; position: absolute; left: 50%; bottom: -52px;
-  width: 240px; height: 126px; margin-left: -120px;
-  border: 2px solid rgba(255,255,255,.10); border-bottom: none;
-  border-radius: 120px 120px 0 0; pointer-events: none;
-}
-/* мячи по краям — поверх постаментов, на газоне */
-.podium-balls { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
-.podium-balls::before, .podium-balls::after {
-  content: ""; position: absolute; bottom: 8px; width: 22px; height: 22px; border-radius: 50%;
-  background: #eef1f5 url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='11' fill='%23eef1f5'/><path d='M12 4.6l3.4 2.5-1.3 4h-4.2l-1.3-4z' fill='%231c2128'/><path d='M4 9.8l3.4 1-1.3 4.1-3.6-.2zM20 9.8l1.5 4.9-3.6.2-1.3-4.1z' fill='%231c2128'/><path d='M7.6 19.6l1.7-2.9h5.4l1.7 2.9c-3 1.3-6.8 1.3-9.8 0z' fill='%231c2128'/><circle cx='12' cy='12' r='11' fill='none' stroke='%23aab0b8'/></svg>") center/cover;
-  box-shadow: 0 3px 6px rgba(0,0,0,.5), inset -2px -3px 5px rgba(0,0,0,.28);
-}
-.podium-balls::before { left: 5px; }
-.podium-balls::after { right: 5px; }
-/* конфетти */
-.pd-confetti { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
-.pd-confetti i {
-  position: absolute; width: 5px; height: 9px; border-radius: 1.5px;
-  background: linear-gradient(180deg, #ffe9a3, #dfa62e);
-  box-shadow: 0 0 5px rgba(255,210,110,.65);
-  opacity: .9; animation: pdpConf 3.4s ease-in-out infinite;
-}
-.pd-confetti i:nth-child(1) { left: 8%;  top: 30%; animation-delay: 0s;    transform: rotate(18deg); }
-.pd-confetti i:nth-child(2) { left: 20%; top: 12%; animation-delay: .6s;   transform: rotate(-12deg); }
-.pd-confetti i:nth-child(3) { left: 33%; top: 38%; animation-delay: 1.1s;  transform: rotate(24deg); }
-.pd-confetti i:nth-child(4) { left: 47%; top: 6%;  animation-delay: .3s;   transform: rotate(-20deg); }
-.pd-confetti i:nth-child(5) { left: 60%; top: 30%; animation-delay: 1.6s;  transform: rotate(10deg); }
-.pd-confetti i:nth-child(6) { left: 72%; top: 14%; animation-delay: .9s;   transform: rotate(-16deg); }
-.pd-confetti i:nth-child(7) { left: 85%; top: 36%; animation-delay: 2s;    transform: rotate(20deg); }
-.pd-confetti i:nth-child(8) { left: 93%; top: 10%; animation-delay: 1.3s;  transform: rotate(-8deg); }
-@keyframes pdpConf {
-  0%, 100% { margin-top: 0; }
-  50% { margin-top: 9px; }
+/* тонкая золотая линия сверху */
+.podium::before {
+  content: ""; position: absolute; top: 0; left: 12%; right: 12%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(232,193,90,.55), transparent);
 }
 /* Карточка места */
 .podium-card {
   flex: 1; min-width: 0; position: relative; z-index: 2;
   display: flex; flex-direction: column; align-items: center; text-align: center;
 }
-/* Кубок с мячом */
-.pd-trophy { display: flex; justify-content: center; margin-bottom: -2px; }
-.pd-trophy svg { display: block; }
-.podium-item-1 .pd-trophy svg {
-  width: 66px; height: 103px;
-  filter: drop-shadow(0 0 12px rgba(255,205,90,.55)) drop-shadow(0 4px 10px rgba(0,0,0,.45));
+/* Аватар с металлическим кольцом */
+.pd-ava {
+  width: 46px; height: 46px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, #181e27, #10141b);
+  font-weight: 800; font-size: 16px; margin-bottom: 5px;
 }
-.podium-item-2 .pd-trophy svg { width: 50px; height: 78px; filter: drop-shadow(0 3px 8px rgba(200,205,215,.35)); }
-.podium-item-3 .pd-trophy svg { width: 50px; height: 78px; filter: drop-shadow(0 3px 8px rgba(205,140,80,.35)); }
-/* Постамент: газон + табличка + металл */
-.pd-block {
-  width: 100%; display: flex; flex-direction: column;
-  border-radius: 10px; overflow: hidden; position: relative;
+.podium-item-1 .pd-ava {
+  width: 52px; height: 52px; font-size: 18px;
+  color: #ffe08a; border: 2px solid #e8c15a;
+  box-shadow: 0 0 0 3px rgba(232,193,90,.12), 0 0 18px rgba(232,193,90,.28);
 }
-.podium-item-1 .pd-block {
-  height: 112px;
-  border: 2px solid #58e08a;
-  box-shadow: 0 0 16px rgba(64,220,120,.5), inset 0 0 10px rgba(64,220,120,.25);
-}
-.podium-item-2 .pd-block { height: 88px; border: 2px solid #ccd2da; box-shadow: 0 3px 10px rgba(0,0,0,.4); }
-.podium-item-3 .pd-block { height: 70px; border: 2px solid #d08a4e; box-shadow: 0 3px 10px rgba(0,0,0,.4); }
-/* Газон с разметкой: центральный круг + штрафные */
-.pd-grass {
-  height: 17px; position: relative; flex-shrink: 0;
-  background:
-    radial-gradient(circle at 50% 55%, transparent 7px, rgba(255,255,255,.5) 7px 8.4px, transparent 8.4px),
-    linear-gradient(90deg, transparent 49.5%, rgba(255,255,255,.6) 49.5% 50.5%, transparent 50.5%),
-    repeating-linear-gradient(90deg, #31a34d 0 9px, #2a9043 9px 18px);
-  box-shadow: inset 0 4px 6px rgba(0,0,0,.38);
-}
-.pd-grass::before, .pd-grass::after {
-  content: ""; position: absolute; top: 2px; bottom: 2px; width: 13px;
-  border: 1.5px solid rgba(255,255,255,.5);
-}
-.pd-grass::before { left: 3px; border-right: none; }
-.pd-grass::after { right: 3px; border-left: none; }
-.podium-item-1 .pd-grass { box-shadow: inset 0 4px 6px rgba(0,0,0,.38), 0 0 12px rgba(64,220,120,.6); }
-/* Лучи и искры золотого кубка */
-.podium-item-1 .pd-rays {
-  transform-box: view-box; transform-origin: 32px 18px;
-  animation: pdRays 14s linear infinite;
-}
-@keyframes pdRays { to { transform: rotate(360deg); } }
-.podium-item-1 .pd-sparks { animation: pdSpark 1.8s ease-in-out infinite; }
-@keyframes pdSpark { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
-/* Табличка с именем */
-.pd-plaque {
-  flex-shrink: 0; padding: 6px 3px 6px;
-  background: linear-gradient(180deg, #171e29, #0a0e15);
-  border-top: 1px solid rgba(255,255,255,.08);
-}
-.pd-plaque .pp-name {
-  font-size: 11.5px; font-weight: var(--fw-bold);
+.podium-item-2 .pd-ava { color: #e8edf3; border: 2px solid #aeb6c0; }
+.podium-item-3 .pd-ava { color: #f0b27e; border: 2px solid #b97f45; }
+/* Линейный кубок под аватаром */
+.pd-trophy { display: flex; justify-content: center; margin-bottom: 4px; }
+.pd-trophy .icn { width: 22px; height: 22px; }
+.podium-item-1 .pd-trophy { color: #e8c15a; filter: drop-shadow(0 0 6px rgba(232,193,90,.5)); }
+.podium-item-1 .pd-trophy .icn { width: 26px; height: 26px; }
+.podium-item-2 .pd-trophy { color: #aeb6c0; }
+.podium-item-3 .pd-trophy { color: #b97f45; }
+/* Имя и очки */
+.pd-name {
+  font-size: 10px; font-weight: var(--fw-bold);
+  letter-spacing: .5px; text-transform: uppercase;
+  color: #dfe5ec; max-width: 100%; padding: 0 2px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  color: #f2f5f9;
 }
-.pd-plaque .pp-pts { font-size: 11px; font-weight: var(--fw-bold); margin-top: 1px; }
-.podium-item-1 .pp-pts { color: #ffe08a; }
-.podium-item-2 .pp-pts { color: #dfe4ea; }
-.podium-item-3 .pp-pts { color: #f0b27e; }
-/* Металлическое основание постамента */
-.pd-fill { flex: 1; }
-.podium-item-1 .pd-fill { background: linear-gradient(180deg, #f6dd7d 0%, #caa033 55%, #8a6b1d 100%); }
-.podium-item-2 .pd-fill { background: linear-gradient(180deg, #e6eaf0 0%, #98a0aa 55%, #5f666f 100%); }
-.podium-item-3 .pd-fill { background: linear-gradient(180deg, #ecb277 0%, #b06a30 55%, #74421d 100%); }
+.pd-pts { font-size: 10px; font-weight: 600; margin: 2px 0 6px; }
+.podium-item-1 .pd-pts { color: #ffe08a; }
+.podium-item-2 .pd-pts { color: #c9d1da; }
+.podium-item-3 .pd-pts { color: #d69a63; }
+/* Постамент-монолит с римской цифрой */
+.pd-block {
+  width: 100%; position: relative;
+  border-radius: 6px 6px 0 0;
+  border: 1px solid rgba(255,255,255,.06); border-bottom: none;
+  background: linear-gradient(180deg, #1a2029 0%, #12161d 100%);
+  display: flex; align-items: flex-start; justify-content: center;
+  padding-top: 7px;
+}
+.pd-block::before {
+  content: ""; position: absolute; top: 0; left: 10%; right: 10%; height: 2px;
+  border-radius: 0 0 2px 2px;
+}
+.podium-item-1 .pd-block { height: 78px; border-color: rgba(232,193,90,.32); box-shadow: inset 0 0 26px rgba(232,193,90,.05); }
+.podium-item-1 .pd-block::before { background: linear-gradient(90deg, transparent, #e8c15a, transparent); }
+.podium-item-2 .pd-block { height: 60px; }
+.podium-item-2 .pd-block::before { background: linear-gradient(90deg, transparent, #aeb6c0, transparent); }
+.podium-item-3 .pd-block { height: 48px; }
+.podium-item-3 .pd-block::before { background: linear-gradient(90deg, transparent, #b97f45, transparent); }
+.pd-num {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 26px; font-weight: 700; line-height: 1;
+}
+.podium-item-1 .pd-num { color: #e8c15a; text-shadow: 0 0 12px rgba(232,193,90,.4); }
+.podium-item-2 .pd-num { color: #aeb6c0; }
+.podium-item-3 .pd-num { color: #b97f45; }
 
 /* --- Поиск и шеринг в рейтинге --- */
 .rating-tools { display: flex; gap: 7px; padding: 0 14px 12px; }
@@ -3229,6 +3178,11 @@ body.light .battle-timeline { background: rgba(29,26,18,.04); }
 .pf-quest-row{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0 0;padding:10px 14px;border-radius:13px;background:linear-gradient(120deg,rgba(47,208,122,.13),rgba(10,14,11,.35));border:1px solid rgba(47,208,122,.3);color:var(--text);font-family:inherit;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;text-align:left}
 .pf-quest-row:active{transform:scale(.97);border-color:rgba(47,208,122,.6);box-shadow:0 0 14px rgba(47,208,122,.22)}
 .pf-quest-ico{font-size:20px}
+.icn{display:inline-flex;align-items:center;justify-content:center;line-height:0;flex-shrink:0;width:20px;height:20px}
+.icn svg{width:100%;height:100%;display:block}
+.pf-quest-ico .icn{width:20px;height:20px}
+.pf-game-ico .icn{width:22px;height:22px}
+.task-icon .icn{width:22px;height:22px}
 .pf-quest-txt{font-weight:800;font-size:13px}
 .pf-quest-sub{flex:1;font-size:10.5px;color:var(--hint);text-align:right}
 .pf-quest-chev{font-size:16px;color:var(--accent);font-weight:800}
@@ -3602,6 +3556,62 @@ body.light .xh-item { background: rgba(29,26,18,.03); }
 <div class="toast" id="toast"></div>
 
 <script>
+/* ============================================================
+   ФУТБОЛЬНЫЕ ЛИНЕЙНЫЕ ИКОНКИ (единый стиль: stroke 1.8, 24×24)
+   ============================================================ */
+var ICONS_ = {
+  ball: '<circle cx="12" cy="12" r="9"/><path d="M12 7.2l3 2.2-1.15 3.6h-3.7L9 9.4z"/><path d="M5.4 10.1l2.9.9-1.1 3.5-3-.2zM18.6 10.1l1.2 4.2-3 .2-1.1-3.5z"/><path d="M8.7 18.6l1.4-2.5h4.2l1.4 2.5"/>',
+  boot: '<path d="M3 16.5c0-1 .8-1.8 1.8-1.8h3.4l2-4.2c.4-.8 1.4-1.1 2.2-.7l4.4 2.3c2.6 1.3 4.2 2.4 4.2 4.4 0 1.5-1.2 2-2.6 2H5.5"/><path d="M7 17.2v2.6M10.5 17.2v2.6M14 17.2v2.6"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5H4.5c0 3 1.6 4.6 4 4.9M16 5h3.5c0 3-1.6 4.6-4 4.9"/><path d="M12 13v3.5M9.5 19.5h5M10.5 16.5h3l.8 3h-4.6z"/>',
+  medal: '<circle cx="12" cy="14.5" r="5.5"/><path d="M12 11.8l1.6 1.2-.6 1.9h-2l-.6-1.9zM8.2 10.2L5.5 3.5h4l2.5 5.7M15.8 10.2L18.5 3.5h-4l-2.5 5.7"/>',
+  whistle: '<path d="M9.5 9.5h10a1 1 0 0 1 1 1c0 3.6-3 6.5-7 6.5a6.5 6.5 0 1 1-4-7.5z"/><circle cx="9.5" cy="15.5" r="2"/><path d="M15.5 9.5V6h3.5"/>',
+  glove: '<path d="M7 11V6.5a1.5 1.5 0 0 1 3 0V10M10 10V5.5a1.5 1.5 0 0 1 3 0V10M13 10V6.5a1.5 1.5 0 0 1 3 0V12"/><path d="M7 11l-1.6-1.8a1.6 1.6 0 0 0-2.4 2L6 15.5V18a3.5 3.5 0 0 0 7 0"/><path d="M16 12.5l1.6 1.7a4 4 0 0 1 .4 5.8"/>',
+  goal: '<path d="M4 20V5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5V20"/><path d="M4 8.5h16M4 12.5h16M4 16.5h16M9.3 4v16M14.6 4v16"/><circle cx="12" cy="14.5" r="2.6"/><path d="M12 12.9l1 1.6h-2z"/>',
+  flag: '<path d="M5.5 21V4"/><path d="M5.5 4.5c3-1.8 5.5 1.4 9 0 2-.8 3.5-.6 4.5.2V13c-1-.8-2.5-1-4.5-.2-3.5 1.4-6-1.8-9 0"/>',
+  stopwatch: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5V13.5l2.8 1.8M9.5 3h5M12 3v3"/>',
+  stadium: '<path d="M3.5 10.5a8.5 5.5 0 0 1 17 0"/><path d="M3.5 10.5V17a8.5 2.8 0 0 0 17 0v-6.5"/><path d="M8 10.2v6.6M16 10.2v6.6M12 8v9.6M3.8 14.5h16.4"/>',
+  scoreboard: '<rect x="3" y="4.5" width="18" height="12" rx="1.5"/><path d="M12 4.5v12M6.5 13.5v-3M9 13.5v-3M15 13.5v-3M17.5 13.5v-3"/><circle cx="12" cy="19.5" r="1.8"/>',
+  player: '<circle cx="12" cy="4.8" r="2.3"/><path d="M12 7.5l-3.5 4 2 1.5V16l-2 5M12 13l2.5 2.5V19l2 2.5"/><circle cx="18" cy="5.5" r="1.6"/>',
+  tactics: '<rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M5 8h14M12 8v12.5M8.5 5.7h.01M15.5 5.7h.01"/><circle cx="9" cy="12" r="1.1"/><circle cx="15" cy="15.5" r="1.1"/><path d="M9.8 12.6l4 2.2"/>',
+  shirt: '<path d="M8.5 4L5 6l1.5 3.5L9 8.5V20h6V8.5l2.5 1L19 6l-3.5-2a3.5 3.5 0 0 1-7 0z"/>',
+  crown: '<path d="M4 8l3.5 3L12 5l4.5 6L20 8l-1.6 10H5.6z"/><path d="M6 21h12"/>',
+  star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/>',
+  refcard: '<rect x="6" y="3" width="12" height="18" rx="1.5"/><path d="M9.5 8h5M9.5 11.5h5M9.5 15h3"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13.5h3M8 16.8h6"/>',
+  bell: '<path d="M18 9.5a6 6 0 0 0-12 0c0 5-2 6.5-2 6.5h16s-2-1.5-2-6.5"/><path d="M10.3 19.5a1.9 1.9 0 0 0 3.4 0"/>',
+  flame: '<path d="M12 3s5.5 4 5.5 9a5.5 5.5 0 0 1-11 0c0-2.4 1.2-4.3 2.5-5.5 0 0 .3 2.2 1.7 3 0-2.3-.4-4.6 1.3-6.5z"/>',
+  gift: '<rect x="4" y="10" width="16" height="10.5" rx="1"/><path d="M12 10v10.5M4 14h16M12 10c-1.5 0-4.5-.3-4.5-2.5C7.5 5.6 10.5 6 12 10zm0 0c1.5 0 4.5-.3 4.5-2.5C16.5 5.6 13.5 6 12 10z"/>',
+  chart: '<path d="M4 4v15.5A.5.5 0 0 0 4.5 20H20"/><path d="M8 16.5v-5M12 16.5V8M16 16.5v-3.5M20 16.5V6.5"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M3.5 20v-1.5a5.5 5.5 0 0 1 11 0V20"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.8a5 5 0 0 1 4.5 4.7V20"/>',
+  shield: '<path d="M12 3l7.5 2.8v6c0 4.6-3.2 7.7-7.5 9.2-4.3-1.5-7.5-4.6-7.5-9.2v-6z"/><path d="M12 7.5l1.2 2.4 2.6.4-1.9 1.9.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.9 2.6-.4z"/>',
+  cards: '<rect x="3.5" y="6" width="9" height="13" rx="1.2" transform="rotate(-8 8 12.5)"/><rect x="10.5" y="5" width="9" height="13" rx="1.2" transform="rotate(8 15 11.5)"/>',
+  whistle2: '<path d="M3 10h12a6 6 0 1 1-6 6H7l-4-2.5z"/><circle cx="14" cy="13" r="1.6"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+  share: '<path d="M12 3v12M8 6.5l4-3.5 4 3.5"/><path d="M6 11v9.5h12V11"/>',
+  check: '<path d="M4.5 12.5l5 5 10-11"/>',
+  cflags: '<path d="M6.5 21L17 3.5M17.5 21L7 3.5"/><path d="M7 3.5C4.4 1.9 3 3 3 4.7v6.6c0-1.7 1.4-2.8 4-1.2M17 3.5c2.6-1.6 4-0.5 4 1.2v6.6c0-1.7-1.4-2.8-4-1.2"/>',
+  fusers: '<circle cx="8.5" cy="7.5" r="3.2"/><path d="M3.5 20v-1.2a5 5 0 0 1 10 0V20"/><circle cx="16.5" cy="8.5" r="2.5"/><path d="M14.8 14.6a4.8 4.8 0 0 1 6 4.1V20"/><circle cx="17.8" cy="17.8" r="1.9"/><path d="M17.8 16.6l.6.9h-1.2z"/>'
+};
+// Эмодзи серверных заданий → футбольные иконки
+var TASK_ICON_MAP = {
+  '⚽': 'ball', '🥅': 'goal', '🦶': 'boot', '🥾': 'boot', '👟': 'boot', '🎯': 'tactics',
+  '🔥': 'flame', '🎁': 'gift', '📅': 'calendar', '🏆': 'trophy', '🧤': 'glove',
+  '🟨': 'refcard', '🟥': 'refcard', '🏟': 'stadium', '🏟️': 'stadium', '🎖': 'medal',
+ '🏅': 'medal', '📋': 'tactics', '🗒': 'tactics', '⚔️': 'flag', '⚔': 'flag', '🔔': 'bell',
+  '👥': 'users', '💪': 'player', '🏃': 'player', '✅': 'check', '✔️': 'check',
+  '👑': 'crown', '⭐': 'star', '🌟': 'star', '💰': 'medal', '🎮': 'tactics',
+  '📊': 'chart', '🔮': 'ball', '🃏': 'cards', '📚': 'cards', '🗓': 'calendar', '🗓️': 'calendar',
+  '⏰': 'stopwatch', '⏱': 'stopwatch', '🕐': 'stopwatch', '📝': 'refcard', '🎽': 'shirt',
+  '🥇': 'medal', '🥈': 'medal', '🥉': 'medal', '🚀': 'player', '🤝': 'users', '❤️': 'star'
+};
+function icon_(name, cls) {
+  var body = ICONS_[name] || ICONS_.ball;
+  return '<span class="icn ' + (cls || '') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg></span>';
+}
+function taskIcon_(emoji) {
+  var name = TASK_ICON_MAP[String(emoji || '').trim()];
+  return name ? icon_(name, 'task-svg-ico') : '<span>' + escapeHtml(emoji || '') + '</span>';
+}
 /* ============================================================
    ХЕЛПЕРЫ ФЛАГОВ
    ============================================================ */
@@ -4894,84 +4904,27 @@ function bindRatingToggle_(app) {
 }
 
 function trophySvg_(place, initial) {
-  var fill = place === 1 ? 'url(#cupg1)' : place === 2 ? 'url(#cupg2)' : 'url(#cupg3)';
-  var base = place === 1 ? 'url(#cupb1)' : place === 2 ? 'url(#cupb2)' : 'url(#cupb3)';
-  var ball = place === 1 ? 'url(#pball1)' : place === 2 ? 'url(#pball2)' : 'url(#pball3)';
-  var patch = place === 1 ? '#0f5c36' : place === 2 ? '#4a515b' : '#5a3413';
-  var hexOp = place === 1 ? '.7' : place === 2 ? '.22' : '.4';
-  return '<svg viewBox="0 0 64 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-    '<defs>' +
-      '<linearGradient id="cupg1" x1="16" y1="40" x2="48" y2="84"><stop offset="0" stop-color="#a5f3c9"/><stop offset=".45" stop-color="#2fd07a"/><stop offset="1" stop-color="#0f7a47"/></linearGradient>' +
-      '<linearGradient id="cupg2" x1="16" y1="40" x2="48" y2="84"><stop offset="0" stop-color="#f4f6f9"/><stop offset=".45" stop-color="#bfc7d1"/><stop offset="1" stop-color="#6f767f"/></linearGradient>' +
-      '<linearGradient id="cupg3" x1="16" y1="40" x2="48" y2="84"><stop offset="0" stop-color="#f7c795"/><stop offset=".45" stop-color="#cd8143"/><stop offset="1" stop-color="#7c4a1d"/></linearGradient>' +
-      '<linearGradient id="cupb1" x1="16" y1="86" x2="48" y2="100"><stop offset="0" stop-color="#0a3a22"/><stop offset="1" stop-color="#06130c"/></linearGradient>' +
-      '<linearGradient id="cupb2" x1="16" y1="86" x2="48" y2="100"><stop offset="0" stop-color="#3a3f46"/><stop offset="1" stop-color="#181b20"/></linearGradient>' +
-      '<linearGradient id="cupb3" x1="16" y1="86" x2="48" y2="100"><stop offset="0" stop-color="#42260e"/><stop offset="1" stop-color="#1c1006"/></linearGradient>' +
-      '<radialGradient id="pball1" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#d8ffe9"/><stop offset=".55" stop-color="#4fe39a"/><stop offset="1" stop-color="#0f8a4d"/></radialGradient>' +
-      '<radialGradient id="pball2" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#d7dce3"/><stop offset="1" stop-color="#8b939d"/></radialGradient>' +
-      '<radialGradient id="pball3" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffe4c2"/><stop offset=".55" stop-color="#dfa066"/><stop offset="1" stop-color="#8f5524"/></radialGradient>' +
-      '<pattern id="hexp" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(14)">' +
-        '<path d="M2.6 0.6h3.8l1.4 2.4-1.4 2.4H2.6L1.2 3z" fill="none" stroke="rgba(15,18,24,.30)" stroke-width=".8"/>' +
-      '</pattern>' +
-    '</defs>' +
-    // ⚽ мяч с инициалом (лежит на чаше, тонирован под медаль)
-    '<circle cx="32" cy="18" r="14" fill="' + ball + '" stroke="rgba(20,24,30,.35)" stroke-width="1"/>' +
-    '<path d="M32 10.5l4.1 3-1.6 4.9h-5l-1.6-4.9z" fill="' + patch + '"/>' +
-    '<path d="M21.5 16.5l4 .9-1.5 4.9-4.2-.3zM42.5 16.5l1.7 5.5-4.2.3-1.5-4.9z" fill="' + patch + '"/>' +
-    '<path d="M25.7 27.2l1.9-3.1h8.8l1.9 3.1c-3.9 2-8.7 2-12.6 0z" fill="' + patch + '"/>' +
-    '<text x="32" y="18" text-anchor="middle" font-size="10.5" font-weight="900" fill="#ffffff" font-family="Arial, sans-serif">' + initial + '</text>' +
-    // лучи и искры вокруг золотого кубка
-    (place === 1
-      ? '<g class="pd-rays" stroke="#ffdf8e" stroke-linecap="round">' +
-          '<line x1="32" y1="-5" x2="32" y2="1" stroke-width="1.8" opacity=".95"/>' +
-          '<line x1="32" y1="-5" x2="32" y2="1" stroke-width="1.3" opacity=".6" transform="rotate(45 32 18)"/>' +
-          '<line x1="32" y1="-5" x2="32" y2="1" stroke-width="1.8" opacity=".95" transform="rotate(90 32 18)"/>' +
-          '<line x1="32" y1="-5" x2="32" y2="1" stroke-width="1.3" opacity=".6" transform="rotate(135 32 18)"/>' +
-          '<line x1="32" y1="-5" x2="32" y2="1" stroke-width="1.8" opacity=".95" transform="rotate(180 32 18)"/>' +
-          '<line x1="32" y1="-5" x2="32" y2="1" stroke-width="1.3" opacity=".6" transform="rotate(225 32 18)"/>' +
-          '<line x1="32" y1="-5" x2="32" y2="1" stroke-width="1.8" opacity=".95" transform="rotate(270 32 18)"/>' +
-          '<line x1="32" y1="-5" x2="32" y2="1" stroke-width="1.3" opacity=".6" transform="rotate(315 32 18)"/>' +
-        '</g>' +
-        '<g class="pd-sparks" fill="#fff3c4">' +
-          '<path d="M9 8l1.2 2.8L13 12l-2.8 1.2L9 16l-1.2-2.8L5 12l2.8-1.2z"/>' +
-          '<path d="M56 26l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z"/>' +
-          '<path d="M54 0l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z"/>' +
-          '<path d="M5 32l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z"/>' +
-        '</g>'
-      : '') +
-    // ручки
-    '<path d="M19 44 C9 44 5.5 53 9 61 C11.5 67 16.5 70 21.5 68.5" stroke="' + fill + '" stroke-width="5" stroke-linecap="round" fill="none"/>' +
-    '<path d="M45 44 C55 44 58.5 53 55 61 C52.5 67 47.5 70 42.5 68.5" stroke="' + fill + '" stroke-width="5" stroke-linecap="round" fill="none"/>' +
-    // чаша
-    '<path fill="' + fill + '" d="M19 37 H45 V53 C45 69 39.5 77 32 77 C24.5 77 19 69 19 53 Z"/>' +
-    // панели футбольного мяча на чаше
-    '<path fill="url(#hexp)" opacity="' + hexOp + '" d="M19 37 H45 V53 C45 69 39.5 77 32 77 C24.5 77 19 69 19 53 Z"/>' +
-    // блик
-    '<ellipse cx="26" cy="48" rx="3.6" ry="9" fill="#ffffff" opacity=".38" transform="rotate(-14 26 48)"/>' +
-    // ножка
-    '<path fill="' + fill + '" d="M27.5 77 H36.5 L38.5 87 H25.5 Z"/>' +
-    // основание
-    '<path fill="' + base + '" d="M21 87 H43 L47.5 95 H16.5 Z"/>' +
-    '<rect x="15" y="95" width="34" height="4.5" rx="2" fill="' + base + '"/>' +
-  '</svg>';
+  // Строгий премиум-стиль: линейный кубок (не используется в новом подиуме,
+  // оставлен как fallback). Новый подиум рисует podiumAvaHtml_().
+  return '';
+}
+
+function podiumAvaHtml_(place, initial) {
+  return '<div class="pd-ava"><span>' + initial + '</span></div>' +
+    '<div class="pd-trophy"><span class="icn">' + icon_('trophy') + '</span></div>';
 }
 
 function podiumItemHtml_(r, place) {
   if (!r) return '';
   var initial = escapeHtml((String(r.name || '?')[0] || '?').toUpperCase());
+  var numerals = ['', 'I', 'II', 'III'];
   return '' +
     '<div class="podium-card podium-item-' + place + '">' +
-      '<div class="pd-trophy">' + trophySvg_(place, initial) + '</div>' +
-      '<div class="pd-block">' +
-        '<div class="pd-grass"></div>' +
-        '<div class="pd-plaque">' +
-          '<div class="pp-name um-user-link" data-user="' + escapeHtml(r.name) + '" ' +
-            'style="cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px">' +
-            escapeHtml(r.name) + '</div>' +
-          '<div class="pp-pts">' + r.points + ' очк.</div>' +
-        '</div>' +
-        '<div class="pd-fill"></div>' +
-      '</div>' +
+      podiumAvaHtml_(place, initial) +
+      '<div class="pd-name um-user-link" data-user="' + escapeHtml(r.name) + '" ' +
+        'style="cursor:pointer">' + escapeHtml(r.name) + '</div>' +
+      '<div class="pd-pts">' + r.points + ' очк.</div>' +
+      '<div class="pd-block"><span class="pd-num">' + numerals[place] + '</span></div>' +
     '</div>';
 }
 
@@ -4983,12 +4936,8 @@ function renderTotalRatingBody(leagues) {
     return '<div class="content"><div class="empty">Рейтинг пуст.</div></div>';
   }
 
-  // 🏆 Подиум топ-3
-  var confetti = '';
-  for (var ci = 0; ci < 8; ci++) confetti += '<i></i>';
+  // 🏆 Подиум топ-3 — строгий премиум-стиль
   var html = '<div class="podium">' +
-    '<div class="podium-balls"></div>' +
-    '<div class="pd-confetti">' + confetti + '</div>' +
     podiumItemHtml_(rating[1], 2) +
     podiumItemHtml_(rating[0], 1) +
     podiumItemHtml_(rating[2], 3) +
@@ -4997,7 +4946,7 @@ function renderTotalRatingBody(leagues) {
   // 📤 шеринг
   html +=
     '<div class="rating-tools">' +
-      '<button class="rating-share-btn" id="ratingShareBtn" title="Поделиться моим результатом">📤</button>' +
+      '<button class="rating-share-btn" id="ratingShareBtn" title="Поделиться моим результатом"><span class="icn" style="width:17px;height:17px">' + icon_('share') + '</span></button>' +
     '</div>';
 
   // Моя позиция — для подсветки и закреплённой строки
@@ -6962,7 +6911,7 @@ function openNotifyModal() {
         var l = leagues[code];
         var flagHtml = l.flagClass
           ? '<span class="flag-icon ' + l.flagClass + '" style="margin-right:4px"></span>'
-          : '<span class="notify-emoji">' + escapeHtml(l.emoji || '') + '</span>';
+          : '<span class="notify-emoji">' + taskIcon_(l.emoji) + '</span>';
         html +=
           '<label class="notify-item" data-code="' + escapeHtml(code) + '">' +
             '<input type="checkbox" ' + (l.enabled ? 'checked' : '') + '>' +
@@ -7043,7 +6992,7 @@ function openQuestsModal() {
   var body = document.getElementById('questsModalBody');
   body.innerHTML =
     '<div class="modal-head">' +
-      '<h3>🎮 Задания</h3>' +
+      '<h3><span style="display:inline-flex;vertical-align:-3px;margin-right:6px">' + icon_('tactics') + '</span>Задания</h3>' +
       '<button class="modal-close" onclick="closeQuestsModal()">×</button>' +
     '</div>' +
     '<div id="questsModalContent">' +
@@ -7097,7 +7046,7 @@ function renderXPCard_(xp, compact) {
     '<div class="xp-card' + (compact ? ' xp-compact' : '') + '">' +
       '<div class="xp-head">' +
         '<div class="xp-level-badge">' +
-          escapeHtml(xp.levelIcon) +
+          taskIcon_(xp.levelIcon) +
           '<span class="xp-lvl-num">LVL ' + xp.level + '</span>' +
         '</div>' +
         '<div class="xp-info">' +
@@ -7174,21 +7123,21 @@ function renderQuestsContent(box, res) {
 
   if (tasks.daily && tasks.daily.length) {
     html += '<div class="tasks-section">' +
-      '<div class="tasks-section-title">📅 Ежедневные</div>';
+      '<div class="tasks-section-title"><span class="icn" style="width:15px;height:15px;vertical-align:-2px;margin-right:5px">' + icon_('calendar') + '</span>Ежедневные</div>';
     tasks.daily.forEach(function(t) { html += renderTaskCard(t); });
     html += '</div>';
   }
 
   if (tasks.weekly && tasks.weekly.length) {
     html += '<div class="tasks-section">' +
-      '<div class="tasks-section-title">📆 Еженедельные</div>';
+      '<div class="tasks-section-title"><span class="icn" style="width:15px;height:15px;vertical-align:-2px;margin-right:5px">' + icon_('calendar') + '</span>Еженедельные</div>';
     tasks.weekly.forEach(function(t) { html += renderTaskCard(t); });
     html += '</div>';
   }
 
   if (tasks.monthly && tasks.monthly.length) {
     html += '<div class="tasks-section">' +
-      '<div class="tasks-section-title">🗓 Ежемесячные</div>';
+      '<div class="tasks-section-title"><span class="icn" style="width:15px;height:15px;vertical-align:-2px;margin-right:5px">' + icon_('calendar') + '</span>Ежемесячные</div>';
     tasks.monthly.forEach(function(t) { html += renderTaskCard(t); });
     html += '</div>';
   }
@@ -7239,7 +7188,7 @@ function renderTaskCard(t) {
 
   return '' +
     '<div class="task-card' + cls + '">' +
-      '<div class="task-icon">' + escapeHtml(t.icon) + '</div>' +
+      '<div class="task-icon">' + taskIcon_(t.icon) + '</div>' +
       '<div class="task-body">' +
         '<div class="task-title">' + escapeHtml(t.title) + '</div>' +
         '<div class="task-desc">' + escapeHtml(t.description) + '</div>' +
@@ -7302,19 +7251,19 @@ function renderProfile(app) {
   // 🎯 Задания — акцентная строка (уведомления — колокольчик в шапке)
   var questRow =
     '<button class="pf-quest-row" onclick="openQuestsModal()">' +
-      '<span class="pf-quest-ico">🎯</span>' +
+      '<span class="pf-quest-ico">' + icon_('tactics') + '</span>' +
       '<span class="pf-quest-txt">Задания</span>' +
       '<span class="pf-quest-sub">Ежедневные и недельные · XP</span>' +
       '<span class="pf-quest-chev">›</span>' +
     '</button>' +
     '<button class="pf-quest-row" onclick="openNotifyModal()">' +
-      '<span class="pf-quest-ico">🔔</span>' +
+      '<span class="pf-quest-ico">' + icon_('bell') + '</span>' +
       '<span class="pf-quest-txt">Уведомления</span>' +
       '<span class="pf-quest-sub">Выбор лиг и напоминаний</span>' +
       '<span class="pf-quest-chev">›</span>' +
     '</button>' +
     '<button class="pf-quest-row" onclick="openDuelsModal()">' +
-      '<span class="pf-quest-ico">⚔️</span>' +
+      '<span class="pf-quest-ico">' + icon_('cflags') + '</span>' +
       '<span class="pf-quest-txt">Дуэли</span>' +
       '<span class="pf-quest-sub">Ставки XP на тур · банк победителю</span>' +
       '<span class="pf-quest-chev">›</span>' +
@@ -7324,17 +7273,17 @@ function renderProfile(app) {
   var gameBlock =
     '<div class="pf-game-block">' +
       '<button class="pf-game-card" onclick="openCollection()">' +
-        '<span class="pf-game-ico">📚</span>' +
+        '<span class="pf-game-ico">' + icon_('cards') + '</span>' +
         '<span class="pf-game-name">Коллекция</span>' +
         '<span class="pf-game-sub">Карточки игроков</span>' +
       '</button>' +
       '<button class="pf-game-card" onclick="openTeamBuilder()">' +
-        '<span class="pf-game-ico">⚽</span>' +
+        '<span class="pf-game-ico">' + icon_('shirt') + '</span>' +
         '<span class="pf-game-name">Моя команда</span>' +
         '<span class="pf-game-sub">Состав и рейтинг</span>' +
       '</button>' +
       '<button class="pf-game-card" onclick="openTeamBattle()">' +
-        '<span class="pf-game-ico">⚔️</span>' +
+        '<span class="pf-game-ico">' + icon_('cflags') + '</span>' +
         '<span class="pf-game-name">Битва</span>' +
         '<span class="pf-game-sub">Сразить составы</span>' +
       '</button>' +
@@ -9080,11 +9029,7 @@ function bellHtml_() {
 
 function ligiBtnHtml_() {
   return '<button class="hdr-ligi" onclick="openPrivateLeaguesFromMatches(event)" aria-label="Играть с друзьями">' +
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
-    '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>' +
-    '<circle cx="9" cy="7" r="4"/>' +
-    '<path d="M23 21v-2a4 4 0 0 0-3-3.87"/>' +
-    '<path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>' +
+    icon_('fusers') +
     '<span>С друзьями</span></button>';
 }
 
