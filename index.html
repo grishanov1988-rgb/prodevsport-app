@@ -1126,12 +1126,21 @@ body.light .pred-verdict { background: rgba(29,26,18,.04); }
   transform: translateX(-50%);
   box-shadow: 0 0 8px var(--accent);
 }
-.nav-item.active .ico svg {
-  transform: scale(1.18) translateY(-1px);
+.nav-item .ico img.nav-img {
+  width: 25px; height: 25px; object-fit: contain; display: block;
+  transition: transform .22s cubic-bezier(.34,1.4,.64,1);
+}
+.nav-item .ico img.nav-img.nav-hi { display: none; }
+.nav-item.active .ico img.nav-img.nav-dim { display: none; }
+.nav-item.active .ico img.nav-img.nav-hi { display: block; }
+.nav-item.active .ico {
+  transform: scale(1.15) translateY(-1px);
   filter: drop-shadow(0 0 7px rgba(47,208,122,.65));
 }
 .nav-item:active .ico svg { transform: scale(.92); transition-duration: .08s; }
- / СКЕЛЕТОНЫ / ТОСТЫ
+
+/* ============================================================================
+   ЗАГРУЗКА — СКЕЛЕТОНЫ, ТОСТЫ
    ============================================================================ */
 .loader { text-align: center; padding: 48px 20px; color: var(--hint); font-size: var(--fs-label); }
 .spinner {
@@ -3691,18 +3700,18 @@ body.light .xh-item { background: rgba(29,26,18,.03); }
 <div class="nav" id="nav" style="display:none">
 
   <div class="nav-item" data-tab="rating">
-    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5H4.5c0 3 1.6 4.6 4 4.9M16 5h3.5c0 3-1.6 4.6-4 4.9"/><path d="M12 13v3.5M9.5 19.5h5M10.5 16.5h3l.8 3h-4.6z"/></svg></span>
+    <span class="ico"><img class="nav-img nav-dim" src="img/ic-rating-dim.png" alt=""><img class="nav-img nav-hi" src="img/ic-rating.png" alt=""></span>
     <span class="nav-label">Рейтинг</span>
   </div>
 
   <div class="nav-item" data-tab="matches">
-    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13.5h3M8 16.8h6"/></svg></span>
+    <span class="ico"><img class="nav-img nav-dim" src="img/ic-pitch-dim.png" alt=""><img class="nav-img nav-hi" src="img/ic-pitch.png" alt=""></span>
     <span class="nav-label">Матчи</span>
     <span class="nav-dot"></span>
   </div>
 
   <div class="nav-item" data-tab="predictions">
-    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></span>
+    <span class="ico"><img class="nav-img nav-dim" src="img/ic-var-dim.png" alt=""><img class="nav-img nav-hi" src="img/ic-var.png" alt=""></span>
     <span class="nav-label">Прогнозы</span>
   </div>
 
@@ -3712,7 +3721,7 @@ body.light .xh-item { background: rgba(29,26,18,.03); }
   </div>
 
   <div class="nav-item" data-tab="profile">
-    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5v-1a7.5 7.5 0 0 1 15 0v1"/></svg></span>
+    <span class="ico"><img class="nav-img nav-dim" src="img/ic-referee-dim.png" alt=""><img class="nav-img nav-hi" src="img/ic-referee.png" alt=""></span>
     <span class="nav-label">Профиль</span>
   </div>
 
@@ -7496,7 +7505,7 @@ function renderProfile(app) {
       '</button>' +
       // Битва временно неактивна — скоро
       '<button class="pf-game-card pf-soon" disabled>' +
-        '<span class="pf-game-ico"><img class="pf-quest-img" src="img/ic-boots.png" alt="Битва"></span>' +
+        '<span class="pf-game-ico"><img class="pf-quest-img" src="img/ic-battle.png" alt="Битва"></span>' +
         '<span class="pf-game-name">Битва</span>' +
         '<span class="pf-game-sub">Сразить составы</span>' +
         '<em class="soon-badge">Скоро</em>' +
