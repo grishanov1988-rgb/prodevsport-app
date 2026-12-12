@@ -2976,21 +2976,21 @@ body.light .battle-timeline { background: rgba(29,26,18,.04); }
 }
 .next-match-chip .nmc-lbl { color: var(--hint); font-size: 10px; text-transform: uppercase; letter-spacing: .8px; }
 
-/* --- Подиум топ-3: строгий премиум-стиль --- */
+/* --- Подиум топ-3: строгий премиум-стиль в цветах приложения --- */
 .podium {
   display: flex; align-items: flex-end; gap: 8px;
   margin: 0 12px; padding: 18px 12px 0;
   border-radius: 14px; position: relative; overflow: hidden;
-  border: 1px solid rgba(255,255,255,.07);
+  border: 1px solid rgba(47,208,122,.14);
   background:
-    linear-gradient(180deg, rgba(255,255,255,.025), transparent 30%),
-    linear-gradient(180deg, #10141b 0%, #0a0d12 100%);
+    linear-gradient(180deg, rgba(47,208,122,.05), transparent 32%),
+    linear-gradient(180deg, #0e1512 0%, #0a0f0d 100%);
   box-shadow: var(--shadow-card);
 }
-/* тонкая золотая линия сверху */
+/* тонкая зелёная линия сверху */
 .podium::before {
   content: ""; position: absolute; top: 0; left: 12%; right: 12%; height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(232,193,90,.55), transparent);
+  background: linear-gradient(90deg, transparent, rgba(47,208,122,.6), transparent);
 }
 /* Карточка места */
 .podium-card {
@@ -3001,23 +3001,23 @@ body.light .battle-timeline { background: rgba(29,26,18,.04); }
 .pd-ava {
   width: 46px; height: 46px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(180deg, #181e27, #10141b);
+  background: linear-gradient(180deg, #16211b, #0e1512);
   font-weight: 800; font-size: 16px; margin-bottom: 5px;
 }
 .podium-item-1 .pd-ava {
   width: 52px; height: 52px; font-size: 18px;
-  color: #ffe08a; border: 2px solid #e8c15a;
-  box-shadow: 0 0 0 3px rgba(232,193,90,.12), 0 0 18px rgba(232,193,90,.28);
+  color: #5bd98f; border: 2px solid var(--accent);
+  box-shadow: 0 0 0 3px rgba(47,208,122,.12), 0 0 18px rgba(47,208,122,.3);
 }
-.podium-item-2 .pd-ava { color: #e8edf3; border: 2px solid #aeb6c0; }
-.podium-item-3 .pd-ava { color: #f0b27e; border: 2px solid #b97f45; }
+.podium-item-2 .pd-ava { color: #b9cfc2; border: 2px solid #8fae9c; }
+.podium-item-3 .pd-ava { color: #8aa88f; border: 2px solid #5f7a66; }
 /* Линейный кубок под аватаром */
 .pd-trophy { display: flex; justify-content: center; margin-bottom: 4px; }
 .pd-trophy .icn { width: 22px; height: 22px; }
-.podium-item-1 .pd-trophy { color: #e8c15a; filter: drop-shadow(0 0 6px rgba(232,193,90,.5)); }
+.podium-item-1 .pd-trophy { color: var(--accent); filter: drop-shadow(0 0 6px rgba(47,208,122,.5)); }
 .podium-item-1 .pd-trophy .icn { width: 26px; height: 26px; }
-.podium-item-2 .pd-trophy { color: #aeb6c0; }
-.podium-item-3 .pd-trophy { color: #b97f45; }
+.podium-item-2 .pd-trophy { color: #8fae9c; }
+.podium-item-3 .pd-trophy { color: #5f7a66; }
 /* Имя и очки */
 .pd-name {
   font-size: 10px; font-weight: var(--fw-bold);
@@ -3026,15 +3026,15 @@ body.light .battle-timeline { background: rgba(29,26,18,.04); }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .pd-pts { font-size: 10px; font-weight: 600; margin: 2px 0 6px; }
-.podium-item-1 .pd-pts { color: #ffe08a; }
-.podium-item-2 .pd-pts { color: #c9d1da; }
-.podium-item-3 .pd-pts { color: #d69a63; }
+.podium-item-1 .pd-pts { color: #5bd98f; }
+.podium-item-2 .pd-pts { color: #b9cfc2; }
+.podium-item-3 .pd-pts { color: #8aa88f; }
 /* Постамент-монолит с римской цифрой */
 .pd-block {
   width: 100%; position: relative;
   border-radius: 6px 6px 0 0;
   border: 1px solid rgba(255,255,255,.06); border-bottom: none;
-  background: linear-gradient(180deg, #1a2029 0%, #12161d 100%);
+  background: linear-gradient(180deg, #151f19 0%, #0f1613 100%);
   display: flex; align-items: flex-start; justify-content: center;
   padding-top: 7px;
 }
@@ -3042,19 +3042,19 @@ body.light .battle-timeline { background: rgba(29,26,18,.04); }
   content: ""; position: absolute; top: 0; left: 10%; right: 10%; height: 2px;
   border-radius: 0 0 2px 2px;
 }
-.podium-item-1 .pd-block { height: 78px; border-color: rgba(232,193,90,.32); box-shadow: inset 0 0 26px rgba(232,193,90,.05); }
-.podium-item-1 .pd-block::before { background: linear-gradient(90deg, transparent, #e8c15a, transparent); }
+.podium-item-1 .pd-block { height: 78px; border-color: rgba(47,208,122,.35); box-shadow: inset 0 0 26px rgba(47,208,122,.06); }
+.podium-item-1 .pd-block::before { background: linear-gradient(90deg, transparent, var(--accent), transparent); }
 .podium-item-2 .pd-block { height: 60px; }
-.podium-item-2 .pd-block::before { background: linear-gradient(90deg, transparent, #aeb6c0, transparent); }
+.podium-item-2 .pd-block::before { background: linear-gradient(90deg, transparent, #8fae9c, transparent); }
 .podium-item-3 .pd-block { height: 48px; }
-.podium-item-3 .pd-block::before { background: linear-gradient(90deg, transparent, #b97f45, transparent); }
+.podium-item-3 .pd-block::before { background: linear-gradient(90deg, transparent, #5f7a66, transparent); }
 .pd-num {
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 26px; font-weight: 700; line-height: 1;
 }
-.podium-item-1 .pd-num { color: #e8c15a; text-shadow: 0 0 12px rgba(232,193,90,.4); }
-.podium-item-2 .pd-num { color: #aeb6c0; }
-.podium-item-3 .pd-num { color: #b97f45; }
+.podium-item-1 .pd-num { color: var(--accent); text-shadow: 0 0 12px rgba(47,208,122,.4); }
+.podium-item-2 .pd-num { color: #8fae9c; }
+.podium-item-3 .pd-num { color: #5f7a66; }
 
 /* --- Поиск и шеринг в рейтинге --- */
 .rating-tools { display: flex; gap: 7px; padding: 0 14px 12px; }
@@ -3590,8 +3590,42 @@ var ICONS_ = {
   share: '<path d="M12 3v12M8 6.5l4-3.5 4 3.5"/><path d="M6 11v9.5h12V11"/>',
   check: '<path d="M4.5 12.5l5 5 10-11"/>',
   cflags: '<path d="M6.5 21L17 3.5M17.5 21L7 3.5"/><path d="M7 3.5C4.4 1.9 3 3 3 4.7v6.6c0-1.7 1.4-2.8 4-1.2M17 3.5c2.6-1.6 4-0.5 4 1.2v6.6c0-1.7-1.4-2.8-4-1.2"/>',
-  fusers: '<circle cx="8.5" cy="7.5" r="3.2"/><path d="M3.5 20v-1.2a5 5 0 0 1 10 0V20"/><circle cx="16.5" cy="8.5" r="2.5"/><path d="M14.8 14.6a4.8 4.8 0 0 1 6 4.1V20"/><circle cx="17.8" cy="17.8" r="1.9"/><path d="M17.8 16.6l.6.9h-1.2z"/>'
+  fusers: '<circle cx="8.5" cy="7.5" r="3.2"/><path d="M3.5 20v-1.2a5 5 0 0 1 10 0V20"/><circle cx="16.5" cy="8.5" r="2.5"/><path d="M14.8 14.6a4.8 4.8 0 0 1 6 4.1V20"/><circle cx="17.8" cy="17.8" r="1.9"/><path d="M17.8 16.6l.6.9h-1.2z"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  bolt: '<path d="M13 2.5L4.5 13.5H11L10 21.5l8.5-11H12z"/>',
+  target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>'
 };
+// Семантический выбор иконки по НАЗВАНИЮ задания (важнее эмодзи от сервера)
+var TASK_TITLE_MAP = [
+  ['снайпер', 'target'],
+  ['ясновидец', 'eye'],
+  ['дубль', 'boot'],
+  ['марафон', 'player'],
+  ['завсегдатай', 'stadium'],
+  ['разносторонн', 'cflags'],
+  ['первый', 'ball'],
+  ['активный', 'bolt'],
+  ['верный исход', 'check'],
+  ['точный', 'goal'],
+  ['обе забьют', 'goal'],
+  ['фанат', 'flame'],
+  ['серия успеха', 'chart'],
+  ['серия', 'chart'],
+  ['прогноз', 'ball'],
+  ['исход', 'check'],
+  ['матч', 'ball'],
+  ['лиг', 'cflags'],
+  ['турнир', 'trophy'],
+  ['побед', 'trophy'],
+  ['недел', 'calendar'],
+  ['месяц', 'calendar'],
+  ['день', 'calendar'],
+  ['друз', 'fusers'],
+  ['достижен', 'medal'],
+  ['рекорд', 'star'],
+  ['опыт', 'star'],
+  ['xp', 'star']
+];
 // Эмодзи серверных заданий → футбольные иконки
 var TASK_ICON_MAP = {
   '⚽': 'ball', '🥅': 'goal', '🦶': 'boot', '🥾': 'boot', '👟': 'boot', '🎯': 'tactics',
@@ -3608,7 +3642,15 @@ function icon_(name, cls) {
   var body = ICONS_[name] || ICONS_.ball;
   return '<span class="icn ' + (cls || '') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg></span>';
 }
-function taskIcon_(emoji) {
+function taskIcon_(emoji, title) {
+  // 1) по смыслу названия задания
+  var t = String(title || '').toLowerCase();
+  if (t) {
+    for (var i = 0; i < TASK_TITLE_MAP.length; i++) {
+      if (t.indexOf(TASK_TITLE_MAP[i][0]) !== -1) return icon_(TASK_TITLE_MAP[i][1], 'task-svg-ico');
+    }
+  }
+  // 2) по эмодзи от сервера
   var name = TASK_ICON_MAP[String(emoji || '').trim()];
   return name ? icon_(name, 'task-svg-ico') : '<span>' + escapeHtml(emoji || '') + '</span>';
 }
@@ -4880,13 +4922,13 @@ function renderRating(app) {
 
 function ratingToggleHtml_() {
   var modes = [
-    ['total', '🏆 Общий'],
-    ['tour', '🎯 За тур']
+    ['total', 'trophy', 'Общий'],
+    ['tour', 'ball', 'За тур']
   ];
   var html = '<div class="rating-toggle">';
   modes.forEach(function (m) {
     html += '<div class="rating-toggle-btn ' + (STATE.ratingMode === m[0] ? 'active' : '') +
-      '" data-mode="' + m[0] + '">' + m[1] + '</div>';
+      '" data-mode="' + m[0] + '"><span class="icn" style="width:15px;height:15px;margin-right:5px;vertical-align:-2px">' + icon_(m[1]) + '</span>' + m[2] + '</div>';
   });
   return html + '</div>';
 }
@@ -4943,11 +4985,8 @@ function renderTotalRatingBody(leagues) {
     podiumItemHtml_(rating[2], 3) +
   '</div>';
 
-  // 📤 шеринг
-  html +=
-    '<div class="rating-tools">' +
-      '<button class="rating-share-btn" id="ratingShareBtn" title="Поделиться моим результатом"><span class="icn" style="width:17px;height:17px">' + icon_('share') + '</span></button>' +
-    '</div>';
+  // 📤 шеринг убран по запросу
+
 
   // Моя позиция — для подсветки и закреплённой строки
   var meIdx = -1;
@@ -5010,9 +5049,7 @@ function bindTotalRating(app) {
     });
   });
 
-  // 📤 Поделиться своим местом
-  var shareBtn = document.getElementById('ratingShareBtn');
-  if (shareBtn) shareBtn.addEventListener('click', shareMyRating_);
+  // 📤 шеринг убран — обработчик не нужен
 }
 
 function shareMyRating_() {
@@ -7188,7 +7225,7 @@ function renderTaskCard(t) {
 
   return '' +
     '<div class="task-card' + cls + '">' +
-      '<div class="task-icon">' + taskIcon_(t.icon) + '</div>' +
+      '<div class="task-icon">' + taskIcon_(t.icon, t.title) + '</div>' +
       '<div class="task-body">' +
         '<div class="task-title">' + escapeHtml(t.title) + '</div>' +
         '<div class="task-desc">' + escapeHtml(t.description) + '</div>' +
