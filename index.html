@@ -3278,27 +3278,17 @@ body.light .battle-timeline { background: rgba(29,26,18,.04); }
 }
 .pd-lg .flag-icon { border-radius: 2px; overflow: hidden; flex-shrink: 0; box-shadow: none; }
 
-/* --- Поиск и шеринг в рейтинге --- */
-.rating-tools { display: flex; gap: 7px; padding: 0 14px 12px; }
-.rating-search { position: relative; flex: 1; }
-.rating-search::before {
-  content: "🔍"; position: absolute; left: 12px; top: 50%;
-  transform: translateY(-50%); font-size: 12px; opacity: .7;
-}
-.rating-search input {
-  width: 100%; padding: 9px 12px 9px 33px;
-  background: var(--surface); border: 1px solid var(--line);
-  border-radius: 12px; color: var(--text); font-size: 13px;
-  font-family: inherit; box-shadow: var(--inset-top);
-}
-.rating-search input:focus { outline: none; border-color: rgba(47,208,122,.55); }
-.rating-share-btn {
-  width: 40px; height: 38px; flex-shrink: 0;
-  background: var(--surface); border: 1px solid var(--line);
-  border-radius: 12px; font-size: 16px; cursor: pointer;
+/* --- Поделиться результатом в рейтинге --- */
+.rating-share-wrap { padding: 10px 12px 0; }
+.rating-share-wide {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px 12px; border-radius: 12px; cursor: pointer; font-family: inherit;
+  background: rgba(47,208,122,.1); border: 1px solid rgba(47,208,122,.3);
+  color: var(--accent); font-size: 13px; font-weight: var(--fw-bold);
   box-shadow: var(--inset-top);
 }
-.rating-share-btn:active { transform: scale(.93); border-color: rgba(47,208,122,.6); }
+.rating-share-wide .icn { width: 16px; height: 16px; color: var(--accent); }
+.rating-share-wide:active { transform: scale(.97); border-color: rgba(47,208,122,.6); }
 .rating-row.hidden-by-search { display: none; }
 
 /* --- Закреплённая лига --- */
@@ -5223,7 +5213,14 @@ function renderTotalRatingBody(leagues) {
     podiumItemHtml_(rating[2], 3) +
   '</div>';
 
-  // 📤 шеринг убран по запросу
+  // 📤 Поделиться моим результатом (с местом, очками и статистикой по лигам)
+  html +=
+    '<div class="rating-share-wrap">' +
+      '<button class="rating-share-wide" id="ratingShareBtn">' +
+        '<span class="icn">' + icon_('share') + '</span>' +
+        '<span>Поделиться моим результатом</span>' +
+      '</button>' +
+    '</div>';
 
 
   // Моя позиция — для подсветки и закреплённой строки
@@ -5287,26 +5284,48 @@ function bindTotalRating(app) {
     });
   });
 
-  // 📤 шеринг убран — обработчик не нужен
+  // 📤 Поделиться своим результатом
+  var shareBtn = document.getElementById('ratingShareBtn');
+  if (shareBtn) shareBtn.addEventListener('click', shareMyRating_);
 }
 
 function shareMyRating_() {
   var rating = (STATE.bootstrap && STATE.bootstrap.rating) || [];
+  var leagues = (STATE.bootstrap && STATE.bootstrap.leagues) || {};
   var me = null, place = 0;
   for (var i = 0; i < rating.length; i++) {
     if (rating[i].name === USER_NAME) { me = rating[i]; place = i + 1; break; }
   }
-  var text = me
-    ? '⚽ Я на ' + place + ' месте в рейтинге прогнозов с ' + me.points + ' очками! Сможешь лучше? 🏆'
-    : '⚽ Соревнуюсь в прогнозах на футбол! Заходи и проверь свою интуицию 🏆';
+  var botLink = (window.BOT_USERNAME) ? 'https://t.me/' + window.BOT_USERNAME : '';
+  var text;
+  if (me) {
+    // Статистика по лигам: эмодзи-флаг (или название) + очки
+    var lgs = me.leagues || {};
+    var lgLines = Object.keys(leagues)
+      .filter(function (c) { return lgs[c] > 0; })
+      .map(function (c) {
+        var lg = leagues[c];
+        return (lg && lg.emoji ? lg.emoji + ' ' : '') + (lg ? lg.name : c) + ' — ' + lgs[c];
+      });
+    text = '⚽ Мой результат в «Третий Тайм»:\n\n' +
+      '🏆 ' + place + '-е место · ' + me.points + ' очков\n' +
+      (lgLines.length ? lgLines.join('\n') + '\n\n' : '\n') +
+      'Сможешь меня обогнать? 👇';
+  } else {
+    text = '⚽ Соревнуюсь в прогнозах на футбол в «Третий Тайм»! Заходи и проверь свою интуицию 🏆';
+  }
   try {
     if (tg && tg.openTelegramLink) {
-      tg.openTelegramLink('https://t.me/share/url?text=' + encodeURIComponent(text));
+      var shareUrl = 'https://t.me/share/url?text=' + encodeURIComponent(text);
+      if (botLink) shareUrl += '&url=' + encodeURIComponent(botLink);
+      tg.openTelegramLink(shareUrl);
+      haptic('light');
       return;
     }
   } catch (e) {}
+  var fullText = botLink ? text + '\n' + botLink : text;
   try {
-    navigator.clipboard.writeText(text);
+    navigator.clipboard.writeText(fullText);
     showToast('Текст скопирован — отправьте друзьям', 'success');
   } catch (e) {
     showToast(text);
