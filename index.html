@@ -434,24 +434,6 @@ body.light .rating-row.top3 .rank { color: #b07c46; }
 
 .tour-selectors { display: flex; gap: 8px; padding: 0 14px 14px; }
 .tour-select-wrap { flex: 1; position: relative; min-width: 0; }
-.tour-select-wrap select {
-  width: 100%; padding: 11px 40px 11px 13px;
-  background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(0,0,0,.16)), var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px; color: var(--text);
-  font-size: 13px; font-weight: var(--fw-med);
-  appearance: none; -webkit-appearance: none;
-  cursor: pointer; font-family: inherit;
-  box-shadow: var(--inset-top);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  transition: border-color .16s, box-shadow .16s;
-}
-.tour-select-wrap select:focus {
-  outline: none;
-  border-color: rgba(47,208,122,.6);
-  box-shadow: 0 0 0 3px var(--accent2);
-}
-.tour-select-wrap select:disabled { opacity: .5; cursor: default; }
 .tour-select-wrap::after {
   content: "▾"; position: absolute; right: 7px; top: 50%;
   transform: translateY(-50%);
@@ -460,6 +442,56 @@ body.light .rating-row.top3 .rank { color: #b07c46; }
   display: flex; align-items: center; justify-content: center;
   color: var(--accent); pointer-events: none; font-size: 11px; line-height: 1;
 }
+/* Кнопка-селектор вместо нативного <select> */
+.tpick {
+  width: 100%; padding: 11px 38px 11px 13px;
+  background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(0,0,0,.16)), var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px; color: var(--text);
+  font-size: 13px; font-weight: var(--fw-med);
+  cursor: pointer; font-family: inherit;
+  box-shadow: var(--inset-top);
+  display: flex; align-items: center; gap: 6px;
+  text-align: left;
+  transition: border-color .16s, box-shadow .16s;
+}
+.tpick:active { border-color: rgba(47,208,122,.6); }
+.tpick-txt {
+  flex: 1; min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tpick-chev { display: none; }
+.tpick:disabled { opacity: .5; cursor: default; }
+/* Модалка выбора лиги/тура */
+.tpick-close {
+  flex: none; width: 30px; height: 30px; border-radius: 9px;
+  border: 1px solid var(--line); background: rgba(255,255,255,.04);
+  color: var(--hint); font-size: 13px; cursor: pointer; font-family: inherit;
+}
+.tpick-close:active { color: var(--text); border-color: rgba(47,208,122,.5); }
+.tpick-list { display: flex; flex-direction: column; gap: 6px; padding: 6px 0 4px; }
+.tpick-item {
+  display: flex; align-items: center; gap: 4px;
+  width: 100%; padding: 12px 13px;
+  border-radius: 13px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(255,255,255,.025), rgba(0,0,0,.14)), var(--surface);
+  color: var(--text); font-family: inherit;
+  font-size: 13.5px; font-weight: var(--fw-med);
+  cursor: pointer; text-align: left;
+  transition: border-color .15s, background .15s, transform .1s;
+}
+.tpick-item:active { transform: scale(.98); }
+.tpick-item.active {
+  border-color: rgba(47,208,122,.65);
+  background: linear-gradient(120deg, rgba(47,208,122,.16), rgba(10,14,11,.3));
+  color: var(--accent);
+}
+.tpick-item-txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tpick-sub { flex: none; font-size: 10.5px; color: var(--hint); font-weight: var(--fw-med); }
+.tpick-item.active .tpick-sub { color: rgba(110,226,160,.75); }
+.tpick-check { flex: none; display: flex; }
+.tpick-check .icn { width: 17px; height: 17px; color: var(--accent); }
+.tpick-empty { padding: 18px; text-align: center; color: var(--hint); font-size: 12.5px; }
 .tour-info { padding: 0 14px 14px; display: flex; gap: 8px; }
 .tour-info-box { flex: 1; border-radius: var(--r-md); padding: 12px; text-align: center; }
 .tour-info-box .num {
@@ -5254,31 +5286,16 @@ function renderTourRatingBody(leagues) {
   if (!leagues[STATE.tourLeague]) STATE.tourLeague = codes[0];
 
   var html = '<div class="tour-selectors">';
-  html += '<div class="tour-select-wrap"><select id="tourLeagueSelect">';
-  codes.forEach(function (c) {
-    var lg = leagues[c];
-    html += '<option value="' + c + '"' + (c === STATE.tourLeague ? ' selected' : '') + '>' +
-      escapeHtml(lg.name) +
-    '</option>';
-  });
-  html += '</select></div>';
+  html += '<div class="tour-select-wrap">' +
+    tourPickerBtnHtml_('tourLeaguePick', (leagues[STATE.tourLeague] || {}).name || '—', false) +
+  '</div>';
 
   var tours = STATE.tours[STATE.tourLeague] || [];
-  html += '<div class="tour-select-wrap"><select id="tourNumberSelect"' +
-    (tours.length === 0 ? ' disabled' : '') + '>';
-  if (tours.length === 0) {
-    html += '<option>—</option>';
-  } else {
-    tours.forEach(function (t) {
-      var label = t.label;
-      if (!t.finished) label += ' (' + t.played + '/' + t.total + ')';
-      html += '<option value="' + t.number + '"' +
-        (t.number === STATE.tourNumber ? ' selected' : '') + '>' +
-        escapeHtml(label) +
-      '</option>';
-    });
-  }
-  html += '</select></div></div>';
+  var curTour = null;
+  tours.forEach(function (t) { if (t.number === STATE.tourNumber) curTour = t; });
+  html += '<div class="tour-select-wrap">' +
+    tourPickerBtnHtml_('tourNumberPick', curTour ? tourLabel_(curTour) : '—', tours.length === 0) +
+  '</div></div>';
 
   html += '<div class="content" id="tourRatingBody">';
 
@@ -5293,23 +5310,21 @@ function renderTourRatingBody(leagues) {
 }
 
 function bindTourRating(app) {
-  var leagueSel = $('#tourLeagueSelect');
-  var tourSel = $('#tourNumberSelect');
+  var leaguePick = $('#tourLeaguePick');
+  var tourPick = $('#tourNumberPick');
 
-  if (leagueSel) {
-    leagueSel.addEventListener('change', function () {
-      STATE.tourLeague = leagueSel.value;
-      STATE.tourNumber = null;
-      STATE.tourRating = null;
-      loadTours(STATE.tourLeague, true);
+  if (leaguePick) {
+    leaguePick.addEventListener('click', function () {
+      openTourPicker_('league');
     });
   }
 
-  if (tourSel) {
-    tourSel.addEventListener('change', function () {
-      STATE.tourNumber = parseInt(tourSel.value, 10);
-      STATE.tourRating = null;
-      loadTourRating(STATE.tourLeague, STATE.tourNumber);
+  // Слушатель вешаем всегда: кнопка может быть disabled на момент
+  // биндинга (туры ещё грузятся), disabled-кнопки кликов не шлют
+  if (tourPick) {
+    tourPick.addEventListener('click', function () {
+      if (tourPick.disabled) return;
+      openTourPicker_('tour');
     });
   }
 
@@ -5323,13 +5338,23 @@ function bindTourRating(app) {
     }
   } else {
     var tours = STATE.tours[STATE.tourLeague];
-    if (tours && tours.length) {
-      STATE.tourNumber = tours[tours.length - 1].number;
-      var ts = $('#tourNumberSelect');
-      if (ts) ts.value = String(STATE.tourNumber);
+    var lastT = lastActualTour_(tours);
+    if (lastT) {
+      STATE.tourNumber = lastT.number;
+      updateTourSelect(STATE.tourLeague);
       loadTourRating(STATE.tourLeague, STATE.tourNumber);
     }
   }
+}
+
+// Последний тур, в котором уже есть сыгранные матчи (прошедший/текущий).
+// Если таких нет — просто последний из списка.
+function lastActualTour_(tours) {
+  if (!tours || !tours.length) return null;
+  for (var i = tours.length - 1; i >= 0; i--) {
+    if (tours[i].played > 0) return tours[i];
+  }
+  return tours[tours.length - 1];
 }
 
 function loadTours(leagueCode, autoSelectLast) {
@@ -5349,10 +5374,10 @@ function loadTours(leagueCode, autoSelectLast) {
       updateTourSelect(leagueCode);
 
       if (autoSelectLast && STATE.tours[leagueCode].length) {
-        STATE.tourNumber = STATE.tours[leagueCode][STATE.tours[leagueCode].length - 1].number;
-        var ts = $('#tourNumberSelect');
-        if (ts) ts.value = String(STATE.tourNumber);
-        loadTourRating(leagueCode, STATE.tourNumber);
+        var lastT = lastActualTour_(STATE.tours[leagueCode]);
+        STATE.tourNumber = lastT ? lastT.number : null;
+        updateTourSelect(leagueCode);
+        if (STATE.tourNumber != null) loadTourRating(leagueCode, STATE.tourNumber);
       } else if (STATE.tours[leagueCode].length === 0) {
         if (body) body.innerHTML = '<div class="tour-empty">В этой лиге пока нет туров</div>';
       }
@@ -5365,25 +5390,115 @@ function loadTours(leagueCode, autoSelectLast) {
 }
 
 function updateTourSelect(leagueCode) {
-  var tourSel = $('#tourNumberSelect');
-  if (!tourSel) return;
+  var pick = $('#tourNumberPick');
+  if (!pick) return;
   var tours = STATE.tours[leagueCode] || [];
-  tourSel.innerHTML = '';
 
   if (!tours.length) {
-    tourSel.disabled = true;
-    tourSel.innerHTML = '<option>—</option>';
+    pick.disabled = true;
+    var t1 = pick.querySelector('.tpick-txt');
+    if (t1) t1.textContent = '—';
     return;
   }
-  tourSel.disabled = false;
-  tours.forEach(function (t) {
-    var label = t.label;
-    if (!t.finished) label += ' (' + t.played + '/' + t.total + ')';
-    var opt = document.createElement('option');
-    opt.value = String(t.number);
-    opt.textContent = label;
-    if (t.number === STATE.tourNumber) opt.selected = true;
-    tourSel.appendChild(opt);
+  pick.disabled = false;
+  var cur = null;
+  tours.forEach(function (t) { if (t.number === STATE.tourNumber) cur = t; });
+  var t2 = pick.querySelector('.tpick-txt');
+  if (t2) t2.textContent = cur ? tourLabel_(cur) : '—';
+}
+
+// Подпись тура в селекторе: «Тур 14» / «Тур 14 (7/10)»
+function tourLabel_(t) {
+  var label = t.label;
+  if (!t.finished) label += ' (' + t.played + '/' + t.total + ')';
+  return label;
+}
+
+// Кнопка-селектор вместо нативного <select>
+function tourPickerBtnHtml_(id, label, disabled) {
+  return '<button class="tpick" id="' + id + '"' + (disabled ? ' disabled' : '') + '>' +
+    '<span class="tpick-txt">' + escapeHtml(label) + '</span>' +
+    '<span class="tpick-chev">▾</span>' +
+  '</button>';
+}
+
+// Кастомная модалка-выбор (лига / тур) в стиле приложения
+function openTourPicker_(kind) {
+  var leagues = (STATE.bootstrap && STATE.bootstrap.leagues) || {};
+  var isLeague = kind === 'league';
+  var title = isLeague ? 'Выбор лиги' : 'Выбор тура';
+  var items = [];
+  var cur = null;
+
+  if (isLeague) {
+    Object.keys(leagues).forEach(function (c) {
+      items.push({ value: c, label: leagues[c].name, flagClass: leagues[c].flagClass || '' });
+    });
+    cur = STATE.tourLeague;
+  } else {
+    (STATE.tours[STATE.tourLeague] || []).forEach(function (t) {
+      items.push({
+        value: t.number,
+        label: tourLabel_(t),
+        sub: t.finished ? 'Завершён' : 'Идёт · ' + t.played + ' из ' + t.total
+      });
+    });
+    cur = STATE.tourNumber;
+  }
+
+  var bd = document.createElement('div');
+  bd.className = 'modal-backdrop';
+  var rowsHtml = items.map(function (it) {
+    var flag = (isLeague && it.flagClass)
+      ? '<span class="flag-icon ' + it.flagClass + '" style="width:20px;height:14px;margin-right:10px;flex:none"></span>'
+      : '';
+    var sub = it.sub ? '<span class="tpick-sub">' + escapeHtml(it.sub) + '</span>' : '';
+    var active = String(it.value) === String(cur);
+    return '<button class="tpick-item' + (active ? ' active' : '') + '" data-val="' + escapeHtml(String(it.value)) + '">' +
+      flag +
+      '<span class="tpick-item-txt">' + escapeHtml(it.label) + '</span>' +
+      sub +
+      (active ? '<span class="tpick-check"><span class="icn">' + icon_('check') + '</span></span>' : '') +
+    '</button>';
+  }).join('');
+
+  bd.innerHTML = '<div class="modal">' +
+    '<div class="modal-head"><h3>' + title + '</h3>' +
+    '<button class="tpick-close">✕</button></div>' +
+    '<div class="tpick-list">' + (rowsHtml || '<div class="tpick-empty">Нет данных</div>') + '</div>' +
+  '</div>';
+  document.body.appendChild(bd);
+  requestAnimationFrame(function () { bd.classList.add('show'); });
+
+  function close() {
+    bd.classList.remove('show');
+    setTimeout(function () { if (bd.parentNode) bd.remove(); }, 260);
+  }
+
+  bd.addEventListener('click', function (e) { if (e.target === bd) close(); });
+  var xBtn = bd.querySelector('.tpick-close');
+  if (xBtn) xBtn.addEventListener('click', close);
+
+  $$('.tpick-item', bd).forEach(function (row) {
+    row.addEventListener('click', function () {
+      haptic('light');
+      var v = row.dataset.val;
+      if (isLeague) {
+        close();
+        if (v !== STATE.tourLeague) {
+          STATE.tourLeague = v;
+          STATE.tourNumber = null;
+          STATE.tourRating = null;
+          render();
+        }
+      } else {
+        STATE.tourNumber = parseInt(v, 10);
+        STATE.tourRating = null;
+        close();
+        updateTourSelect(STATE.tourLeague);
+        loadTourRating(STATE.tourLeague, STATE.tourNumber);
+      }
+    });
   });
 }
 
