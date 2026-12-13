@@ -1012,7 +1012,7 @@ body.light .pred-verdict { background: rgba(29,26,18,.04); }
   50% { box-shadow: 0 0 70px rgba(47,208,122,.42), 0 0 0 1px rgba(47,208,122,.4); }
 }
 .pf-quest-img { width: 22px; height: 22px; object-fit: contain; }
-.pf-game-ico img { width: 20px; height: 20px; object-fit: contain; }
+.pf-game-ico img { width: 27px; height: 27px; object-fit: contain; }
 .pf-title-img { width: 19px; height: 19px; object-fit: contain; vertical-align: -4px; margin-right: 2px; }
 .qm-img { width: 20px; height: 20px; object-fit: contain; }
 .soon-badge {
@@ -1732,7 +1732,7 @@ body.light .ach-badge { background: rgba(29,26,18,.04); }
 }
 .pf-game-card {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 2px; padding: 6px 4px 6px;
+  gap: 2px; padding: 5px 4px 4px;
   border-radius: 12px; border: 1px solid rgba(47,208,122,.35);
   background: linear-gradient(165deg, rgba(47,208,122,.10), rgba(0,0,0,.22));
   color: var(--text); cursor: pointer; transition: .16s;
@@ -1745,12 +1745,12 @@ body.light .ach-badge { background: rgba(29,26,18,.04); }
 }
 .pf-game-card:active { transform: scale(.96); border-color: rgba(47,208,122,.6); box-shadow: var(--gold-glow); }
 .pf-game-ico {
-  font-size: 18px; line-height: 1;
+  font-size: 24px; line-height: 1;
   filter: drop-shadow(0 3px 6px rgba(0,0,0,.4));
   position: relative; z-index: 1;
 }
-.pf-game-name { font-size: 10px; font-weight: var(--fw-black); position: relative; z-index: 1; }
-.pf-game-sub { font-size: 7.5px; color: var(--hint); position: relative; z-index: 1; }
+.pf-game-name { font-size: 9.5px; font-weight: var(--fw-black); position: relative; z-index: 1; }
+.pf-game-sub { font-size: 7px; color: var(--hint); position: relative; z-index: 1; }
 
 .pf-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 15px; }
 .pf-action {
@@ -8276,7 +8276,9 @@ function renderTeamBuilder() {
   var filled = slots.filter(function (s) { return s.card; }).length;
   var coach = TEAM_STATE.tempCoach;
   var isComplete = filled === 11 && !!coach;
-  var power = isComplete ? calcTeamPowerLocal_(slots, coach) : null;
+  // Сохранить можно и неполный состав — хотя бы один игрок или тренер
+  var canSave = filled > 0 || !!coach;
+  var power = filled > 0 ? calcTeamPowerLocal_(slots, coach) : null;
 
   var html = '';
 
@@ -8323,8 +8325,8 @@ function renderTeamBuilder() {
     'border-radius:10px;color:var(--text);font-size:14px;margin-bottom:12px">';
 
   html += '<button id="saveTeamBtn" class="notify-save-btn" ' +
-    (isComplete ? '' : 'disabled') + '>' +
-    (isComplete ? '💾 Сохранить команду' : 'Заполните все позиции') +
+    (canSave ? '' : 'disabled') + '>' +
+    (isComplete ? '💾 Сохранить команду' : (canSave ? '💾 Сохранить (' + filled + '/11)' : 'Добавьте игроков')) +
     '</button>';
 
   content.innerHTML = html;
@@ -8340,7 +8342,7 @@ function renderTeamBuilder() {
   if (coachEl) coachEl.addEventListener('click', openCoachPicker);
 
   var saveBtn = document.getElementById('saveTeamBtn');
-  if (saveBtn && isComplete) {
+  if (saveBtn && canSave) {
     saveBtn.addEventListener('click', submitTeam);
   }
 }
@@ -8528,19 +8530,22 @@ function submitTeam() {
   var d = TEAM_STATE.data;
   if (!d) return;
   var teamName = (document.getElementById('teamNameInput').value || 'Моя команда').trim();
+  // Сохраняем только заполненные позиции — состав может быть неполным
   var slots = [];
   for (var i = 0; i < 11; i++) {
     var c = TEAM_STATE.tempSlots[i];
-    if (!c) { showToast('Заполните все позиции', 'error'); return; }
-    slots.push({ index: i, cardId: c.cardId });
+    if (c) slots.push({ index: i, cardId: c.cardId });
   }
-  if (!TEAM_STATE.tempCoach) { showToast('Выберите тренера', 'error'); return; }
+  if (!slots.length && !TEAM_STATE.tempCoach) {
+    showToast('Добавьте хотя бы одного игрока', 'error');
+    return;
+  }
 
   var btn = document.getElementById('saveTeamBtn');
   btn.disabled = true; btn.textContent = 'Сохранение...';
 
   callServer('miniApp_saveTeam', CHAT_ID, USER_NAME, slots,
-    TEAM_STATE.tempCoach.cardId, teamName)
+    TEAM_STATE.tempCoach ? TEAM_STATE.tempCoach.cardId : null, teamName)
     .then(function (res) {
       if (res && res.ok) {
         showToast('Команда сохранена!', 'success');
