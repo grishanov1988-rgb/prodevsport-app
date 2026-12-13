@@ -4245,16 +4245,7 @@ function renderShopContent() {
       '</div>' +
     '</div>';
 
-  // ===== 📢 Реклама AdsGram: rewarded-видео за XP =====
-  html +=
-    '<div class="ad-slot">' +
-      '<span class="ad-tag">Реклама</span>' +
-      '<div class="ad-body">' +
-        '<div class="ad-title">📺 Смотреть видео · +50 XP</div>' +
-        '<div class="ad-sub" id="adLeft">Загрузка...</div>' +
-      '</div>' +
-      '<button class="ad-btn" id="adWatchBtn">Смотреть</button>' +
-    '</div>';
+  // ===== 📢 Реклама AdsGram: блок скрыт по запросу владельца =====
 
   // ===== Спецпредложения (Джокер) =====
   var joker = SHOP_STATE.jokerStatus;
@@ -5598,7 +5589,7 @@ function renderTourRatingList() {
           '<div class="tr-name">' + escapeHtml(r.userName) +
             (isMe ? ' <span style="font-size:11px;color:var(--accent)">(вы)</span>' : '') +
           '</div>' +
-          '<div class="tr-sub">' + escapeHtml(sub) + '</div>' +
+          '<div class="tr-sub">' + sub + '</div>' +
         '</div>' +
         '<div class="tr-points">' + r.points + '</div>' +
       '</div>';
