@@ -3278,17 +3278,29 @@ body.light .battle-timeline { background: rgba(29,26,18,.04); }
 }
 .pd-lg .flag-icon { border-radius: 2px; overflow: hidden; flex-shrink: 0; box-shadow: none; }
 
-/* --- Поделиться результатом в рейтинге --- */
-.rating-share-wrap { padding: 10px 12px 0; }
-.rating-share-wide {
-  width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
-  padding: 11px 12px; border-radius: 12px; cursor: pointer; font-family: inherit;
-  background: rgba(47,208,122,.1); border: 1px solid rgba(47,208,122,.3);
-  color: var(--accent); font-size: 13px; font-weight: var(--fw-bold);
-  box-shadow: var(--inset-top);
+/* --- Поделиться: мини-кнопки в подиуме и профиле --- */
+.podium { position: relative; }
+.podium-share {
+  position: absolute; top: 8px; right: 8px; z-index: 3;
+  width: 30px; height: 30px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 9px; cursor: pointer; font-family: inherit;
+  background: rgba(47,208,122,.1); border: 1px solid rgba(47,208,122,.28);
+  color: var(--accent); box-shadow: var(--inset-top);
 }
-.rating-share-wide .icn { width: 16px; height: 16px; color: var(--accent); }
-.rating-share-wide:active { transform: scale(.97); border-color: rgba(47,208,122,.6); }
+.podium-share .icn { width: 14px; height: 14px; color: var(--accent); }
+.podium-share:active { transform: scale(.9); border-color: rgba(47,208,122,.6); }
+.share-mini-btn {
+  width: 26px; height: 26px; padding: 0; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 8px; cursor: pointer; font-family: inherit;
+  background: rgba(47,208,122,.08); border: 1px solid rgba(47,208,122,.24);
+  color: var(--accent);
+}
+.share-mini-btn .icn { width: 13px; height: 13px; color: var(--accent); }
+.share-mini-btn:active { transform: scale(.9); border-color: rgba(47,208,122,.55); }
+.pf-section-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; }
+.pf-section-head .pf-section-title { margin: 0; }
 .rating-row.hidden-by-search { display: none; }
 
 /* --- Закреплённая лига --- */
@@ -5206,21 +5218,15 @@ function renderTotalRatingBody(leagues) {
     return '<div class="content"><div class="empty">Рейтинг пуст.</div></div>';
   }
 
-  // 🏆 Подиум топ-3 — строгий премиум-стиль
+  // 🏆 Подиум топ-3 — строгий премиум-стиль (+ мини-кнопка шеринга внутри)
   var html = '<div class="podium">' +
     podiumItemHtml_(rating[1], 2) +
     podiumItemHtml_(rating[0], 1) +
     podiumItemHtml_(rating[2], 3) +
+    '<button class="podium-share" id="ratingShareBtn" title="Поделиться моим результатом">' +
+      '<span class="icn">' + icon_('share') + '</span>' +
+    '</button>' +
   '</div>';
-
-  // 📤 Поделиться моим результатом (с местом, очками и статистикой по лигам)
-  html +=
-    '<div class="rating-share-wrap">' +
-      '<button class="rating-share-wide" id="ratingShareBtn">' +
-        '<span class="icn">' + icon_('share') + '</span>' +
-        '<span>Поделиться моим результатом</span>' +
-      '</button>' +
-    '</div>';
 
 
   // Моя позиция — для подсветки и закреплённой строки
@@ -5296,7 +5302,6 @@ function shareMyRating_() {
   for (var i = 0; i < rating.length; i++) {
     if (rating[i].name === USER_NAME) { me = rating[i]; place = i + 1; break; }
   }
-  var botLink = (window.BOT_USERNAME) ? 'https://t.me/' + window.BOT_USERNAME : '';
   var text;
   if (me) {
     // Статистика по лигам: эмодзи-флаг (или название) + очки
@@ -5314,6 +5319,30 @@ function shareMyRating_() {
   } else {
     text = '⚽ Соревнуюсь в прогнозах на футбол в «Третий Тайм»! Заходи и проверь свою интуицию 🏆';
   }
+  shareText_(text);
+}
+
+// 📤 Поделиться статистикой по лигам из профиля
+function shareMyLeagueStats_(leagues) {
+  var list = (leagues || []).filter(function (l) { return l && (l.points > 0 || l.predictions > 0); });
+  if (!list.length) {
+    showToast('Пока нет статистики для шеринга');
+    return;
+  }
+  var lines = list.map(function (l) {
+    var flag = l.emoji ? l.emoji + ' ' : '';
+    var acc = l.resolved > 0 ? ' · точность ' + (l.pctOutcome || 0) + '%' : '';
+    return flag + l.name + ': ' + l.points + ' очков · ' + l.predictions + ' прогнозов' + acc;
+  });
+  var text = '⚽ Моя статистика прогнозов в «Третий Тайм»:\n\n' +
+    lines.join('\n') +
+    '\n\nПопробуй себя в прогнозах 👇';
+  shareText_(text);
+}
+
+// 📤 Общий механизм шаринга: Telegram share → буфер обмена
+function shareText_(text) {
+  var botLink = (window.BOT_USERNAME) ? 'https://t.me/' + window.BOT_USERNAME : '';
   try {
     if (tg && tg.openTelegramLink) {
       var shareUrl = 'https://t.me/share/url?text=' + encodeURIComponent(text);
@@ -7725,7 +7754,12 @@ function renderProfile(app) {
         '<div id="pfAccuracyBody">' + skelPredRows(2) + '</div>' +
       '</div>' +
       '<div class="pf-section">' +
-        '<div class="pf-section-title">По лигам</div>' +
+        '<div class="pf-section-head">' +
+          '<div class="pf-section-title">По лигам</div>' +
+          '<button class="share-mini-btn" id="pfShareLeaguesBtn" title="Поделиться статистикой по лигам">' +
+            '<span class="icn">' + icon_('share') + '</span>' +
+          '</button>' +
+        '</div>' +
         '<div class="pf-leagues" id="pfLeagues">' +
           '<div class="pf-empty">Загрузка...</div>' +
         '</div>' +
@@ -7846,6 +7880,12 @@ function renderProfileDashboard(res) {
           '</div>';
       });
       lgBox.innerHTML = html;
+
+      // 📤 Поделиться статистикой по лигам
+      var shareLgBtn = document.getElementById('pfShareLeaguesBtn');
+      if (shareLgBtn) shareLgBtn.addEventListener('click', function () {
+        shareMyLeagueStats_(leagues);
+      });
 
       Array.prototype.forEach.call(lgBox.querySelectorAll('.pf-lg-head'), function(h) {
         h.addEventListener('click', function() {
