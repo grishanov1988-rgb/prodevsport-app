@@ -1167,8 +1167,11 @@ body.light .pred-verdict { background: rgba(29,26,18,.04); }
 .nav-item.active .ico img.nav-img.nav-hi { display: block; }
 .nav-item.active .ico {
   transform: scale(1.15) translateY(-1px);
-  filter: drop-shadow(0 0 7px rgba(47,208,122,.65));
+  filter: drop-shadow(0 0 8px rgba(255,255,255,.32));
 }
+/* Магазин: подарок — золотой, неактивный приглушён */
+.nav-item[data-tab="shop"] .ico { color: #F5C04E; }
+.nav-item:not(.active)[data-tab="shop"] .ico { opacity: .55; }
 .nav-item:active .ico svg { transform: scale(.92); transition-duration: .08s; }
 
 /* ============================================================================
