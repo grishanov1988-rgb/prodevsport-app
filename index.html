@@ -997,48 +997,6 @@ body.light .pred-verdict { background: rgba(29,26,18,.04); }
   align-items: center; justify-content: center;
   min-height: 80vh; text-align: center; padding: 20px;
 }
-
-/* Экран согласия при первом запуске (аналог нативного окна Telegram) */
-.consent { min-height: 82vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 20px; text-align: center; }
-.consent-logo { width: 96px; height: 96px; border-radius: 50%; box-shadow: 0 0 50px rgba(47,208,122,.35), 0 0 0 1px rgba(47,208,122,.3); }
-.consent-name { margin-top: 14px; font-family: var(--font-display); font-weight: var(--fw-black); font-size: 22px; letter-spacing: .5px; color: var(--text); }
-.consent-card {
-  margin-top: 26px; width: 100%; max-width: 360px;
-  background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(0,0,0,.25)), var(--surface);
-  border: 1px solid var(--line); border-radius: 18px;
-  padding: 18px 16px 16px;
-  box-shadow: 0 18px 50px rgba(0,0,0,.45);
-  text-align: left;
-}
-.consent-txt { font-size: 13px; line-height: 1.55; color: var(--text); margin: 0 0 14px; }
-.consent-txt a { color: var(--accent); text-decoration: underline; cursor: pointer; }
-.consent-check {
-  display: flex; align-items: flex-start; gap: 10px; cursor: pointer;
-  padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px;
-  background: rgba(255,255,255,.02);
-}
-.consent-check input { display: none; }
-.consent-box {
-  flex: none; width: 20px; height: 20px; margin-top: 1px;
-  border-radius: 6px; border: 1px solid rgba(47,208,122,.5);
-  background: rgba(47,208,122,.14); color: var(--accent);
-  font-size: 12px; display: flex; align-items: center; justify-content: center;
-}
-.consent-check input:not(:checked) + .consent-box { background: transparent; color: transparent; }
-.consent-lbl { font-size: 12.5px; color: var(--text); line-height: 1.4; }
-.consent-btns { display: flex; gap: 8px; margin-top: 16px; }
-.consent-btn {
-  flex: 1; padding: 12px; border-radius: 12px;
-  border: 1px solid var(--line); background: rgba(255,255,255,.03);
-  color: var(--text); font-family: inherit; font-size: 14px; font-weight: var(--fw-bold);
-  cursor: pointer; transition: transform .1s;
-}
-.consent-btn.primary {
-  background: linear-gradient(135deg, var(--accent), #1fa75c);
-  color: #04120a; border: none;
-  box-shadow: 0 6px 18px rgba(47,208,122,.35);
-}
-.consent-btn:active { transform: scale(.97); }
 .splash-logo {
   width: 128px; height: 128px; border-radius: 50%;
   margin: 0 auto; display: block;
@@ -8207,67 +8165,8 @@ function finishOnboarding_() {
   haptic('medium');
 }
 
-/* Экран согласия при первом запуске — аналог нативного окна Telegram:
-   «Условия использования» + разрешение писать сообщения + Отмена/Запустить */
-var CONSENT_KEY = 'tt_consent_v1';
-
-function consentGiven_() {
-  try { return localStorage.getItem(CONSENT_KEY) === '1'; } catch (e) { return true; }
-}
-
-function renderLaunchConsent_() {
-  var app = $('#app');
-  if (!app) { bootstrap(); return; }
-  app.innerHTML =
-    '<div class="consent">' +
-      '<img src="img/logo.png" class="consent-logo" alt="Третий Тайм">' +
-      '<div class="consent-name">Третий Тайм</div>' +
-      '<div class="consent-card">' +
-        '<p class="consent-txt">Открывая это мини-приложение, вы принимаете ' +
-          '<a id="consentTerms">Условия использования</a> мини-приложений.</p>' +
-        '<label class="consent-check">' +
-          '<input type="checkbox" id="consentNotify" checked>' +
-          '<span class="consent-box">✓</span>' +
-          '<span class="consent-lbl">Разрешить <b>Третий Тайм</b> писать мне сообщения</span>' +
-        '</label>' +
-        '<div class="consent-btns">' +
-          '<button class="consent-btn" id="consentCancel">Отмена</button>' +
-          '<button class="consent-btn primary" id="consentOk">Запустить</button>' +
-        '</div>' +
-      '</div>' +
-    '</div>';
-
-  var terms = document.getElementById('consentTerms');
-  if (terms) terms.addEventListener('click', function () {
-    try {
-      var w1 = window.Telegram && window.Telegram.WebApp;
-      if (w1 && w1.openLink) w1.openLink('https://t.me/tretaim');
-    } catch (e) {}
-  });
-
-  document.getElementById('consentCancel').addEventListener('click', function () {
-    haptic('light');
-    try {
-      var w2 = window.Telegram && window.Telegram.WebApp;
-      if (w2 && w2.close) w2.close();
-    } catch (e) {}
-    // Если закрыть не вышло (старый клиент) — показываем заглушку
-    var c = app.querySelector('.consent-card');
-    if (c) c.innerHTML = '<p class="consent-txt" style="text-align:center;margin:6px 0 2px">Запуск отменён.<br>Закройте мини-приложение.</p>';
-  });
-
-  document.getElementById('consentOk').addEventListener('click', function () {
-    haptic('medium');
-    try { localStorage.setItem(CONSENT_KEY, '1'); } catch (e) {}
-    var chk = document.getElementById('consentNotify');
-    try { localStorage.setItem('tt_msgs_allowed', (chk && chk.checked) ? '1' : '0'); } catch (e) {}
-    bootstrap();
-  });
-}
-
 function bootstrap() {
   if (!checkLaunch()) return;
-  if (!consentGiven_()) { renderLaunchConsent_(); return; }
   var app = $('#app');
   if (app) {
     app.innerHTML =
