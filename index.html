@@ -3262,29 +3262,21 @@ body.light .battle-timeline { background: rgba(29,26,18,.04); }
 .podium-item-2 .pd-num { color: #8fae9c; }
 .podium-item-3 .pd-num { color: #5f7a66; }
 
-/* --- Мои очки по лигам под подиумом (когда я в топ-3) --- */
-.pd-my-leagues {
-  margin: 8px 12px 0; padding: 8px 10px 9px;
-  border-radius: 12px; position: relative; overflow: hidden;
-  border: 1px solid rgba(47,208,122,.16);
-  background: linear-gradient(180deg, #0e1512 0%, #0a0f0d 100%);
-  box-shadow: var(--shadow-card);
-  display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+/* --- Очки по лигам внутри карточек подиума (флаг + очки) --- */
+.pd-lgs {
+  display: flex; flex-wrap: wrap; gap: 3px;
+  justify-content: center; align-items: center;
+  margin: 0 0 6px; padding: 0 1px; width: 100%;
 }
-.pd-my-leagues .lbl {
-  width: 100%; font-size: 9px; font-weight: var(--fw-bold);
-  letter-spacing: .6px; text-transform: uppercase;
-  color: #8fa398; margin-bottom: 1px;
-}
-.pd-lg-chip {
-  display: inline-flex; align-items: center; gap: 5px;
-  padding: 3px 8px; border-radius: 8px;
+.pd-lg {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 5px; border-radius: 6px;
   background: rgba(47,208,122,.08);
-  border: 1px solid rgba(47,208,122,.16);
-  font-size: 11px; font-weight: 700; color: #dfe5ec;
-  white-space: nowrap;
+  border: 1px solid rgba(47,208,122,.14);
+  font-size: 9px; font-weight: 700; color: #c8d4cc;
+  white-space: nowrap; line-height: 1.3;
 }
-.pd-lg-chip .flag-icon { border-radius: 2px; overflow: hidden; flex-shrink: 0; }
+.pd-lg .flag-icon { border-radius: 2px; overflow: hidden; flex-shrink: 0; box-shadow: none; }
 
 /* --- Поиск и шеринг в рейтинге --- */
 .rating-tools { display: flex; gap: 7px; padding: 0 14px 12px; }
@@ -5192,12 +5184,26 @@ function podiumItemHtml_(r, place) {
   if (!r) return '';
   var initial = escapeHtml((String(r.name || '?')[0] || '?').toUpperCase());
   var numerals = ['', 'I', 'II', 'III'];
+  // Очки по каждой лиге — флаг + очки (для всех участников подиума)
+  var leagues = (STATE.bootstrap && STATE.bootstrap.leagues) || {};
+  var lgs = r.leagues || {};
+  var chips = Object.keys(leagues)
+    .filter(function (c) { return lgs[c] > 0; })
+    .map(function (c) {
+      var lg = leagues[c];
+      var flag = lg && lg.flagClass
+        ? '<span class="flag-icon ' + lg.flagClass + '" style="width:13px;height:9px;margin-right:0"></span>'
+        : (lg && lg.emoji ? lg.emoji : '');
+      return '<span class="pd-lg">' + flag + lgs[c] + '</span>';
+    })
+    .join('');
   return '' +
     '<div class="podium-card podium-item-' + place + '">' +
       podiumAvaHtml_(place, initial) +
       '<div class="pd-name um-user-link" data-user="' + escapeHtml(r.name) + '" ' +
         'style="cursor:pointer">' + escapeHtml(r.name) + '</div>' +
       '<div class="pd-pts">' + r.points + ' очк.</div>' +
+      (chips ? '<div class="pd-lgs">' + chips + '</div>' : '') +
       '<div class="pd-block"><span class="pd-num">' + numerals[place] + '</span></div>' +
     '</div>';
 }
@@ -5224,24 +5230,6 @@ function renderTotalRatingBody(leagues) {
   var meIdx = -1;
   for (var mi = 0; mi < rating.length; mi++) {
     if (rating[mi].name === USER_NAME) { meIdx = mi; break; }
-  }
-
-  // 🥇 Я на подиуме — показываю свои очки по каждой лиге (флаг + очки)
-  if (meIdx >= 0 && meIdx < 3) {
-    var meLgs = rating[meIdx].leagues || {};
-    var chips = leagueCodes
-      .filter(function (c) { return meLgs[c] > 0; })
-      .map(function (c) {
-        var lg = leagues[c];
-        var flag = lg && lg.flagClass
-          ? '<span class="flag-icon ' + lg.flagClass + '" style="width:15px;height:11px"></span>'
-          : (lg && lg.emoji ? lg.emoji : '');
-        return '<span class="pd-lg-chip">' + flag + '<b>' + meLgs[c] + '</b></span>';
-      })
-      .join('');
-    if (chips) {
-      html += '<div class="pd-my-leagues"><div class="lbl">🏆 Мои очки по лигам</div>' + chips + '</div>';
-    }
   }
 
   html += '<div class="content" id="ratingList">';
