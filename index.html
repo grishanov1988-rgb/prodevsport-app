@@ -3386,6 +3386,17 @@ body.light .battle-timeline { background: rgba(29,26,18,.04); }
 .pf-quest-ico{font-size:20px}
 .icn{display:inline-flex;align-items:center;justify-content:center;line-height:0;flex-shrink:0;width:20px;height:20px}
 .icn svg{width:100%;height:100%;display:block}
+
+/* Цветные иконки: каждой — свой цвет */
+.icn[data-ic="trophy"],.icn[data-ic="crown"],.icn[data-ic="medal"],.icn[data-ic="star"],.icn[data-ic="gift"],.icn[data-ic="scoreboard"]{color:#F5C04E}
+.icn[data-ic="flame"]{color:#FF8A3C}
+.icn[data-ic="bell"],.icn[data-ic="stopwatch"],.icn[data-ic="calendar"],.icn[data-ic="glove"],.icn[data-ic="tactics"],.icn[data-ic="chart"]{color:#4FC3F7}
+.icn[data-ic="boot"],.icn[data-ic="refcard"],.icn[data-ic="cards"]{color:#E86A6A}
+.icn[data-ic="shirt"],.icn[data-ic="shield"]{color:#6E8CFF}
+.icn[data-ic="ball"]{color:#E8F5EC}
+.icn[data-ic="goal"],.icn[data-ic="whistle"]{color:#B9C8BF}
+.icn[data-ic="search"],.icn[data-ic="share"]{color:#8FA398}
+.icn[data-ic="check"],.icn[data-ic="flag"],.icn[data-ic="cflags"],.icn[data-ic="player"],.icn[data-ic="users"],.icn[data-ic="fusers"],.icn[data-ic="stadium"]{color:#2FD07A}
 .pf-quest-ico .icn{width:20px;height:20px}
 .pf-game-ico .icn{width:22px;height:22px}
 .task-icon .icn{width:22px;height:22px}
@@ -3846,7 +3857,7 @@ var TASK_ICON_MAP = {
 };
 function icon_(name, cls) {
   var body = ICONS_[name] || ICONS_.ball;
-  return '<span class="icn ' + (cls || '') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg></span>';
+  return '<span class="icn ' + (cls || '') + '" data-ic="' + name + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg></span>';
 }
 function taskIcon_(emoji, title) {
   // 1) по смыслу названия задания
